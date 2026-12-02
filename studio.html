@@ -9,7 +9,7 @@
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         :root {
@@ -18,7 +18,7 @@
             --term-purple: #c084fc; --term-blue: #60a5fa;
             --bg-primary: #0a0e17; --bg-secondary: #0f1623; --bg-tertiary: #151d2e;
             --bg-card: #111827; --bg-elevated: #1e293b;
-            --text-primary: #e2e8f0; --text-secondary: #94a3b8; --text-muted: #64748b;
+            --text-primary: #e2e8f0; --text-secondary: #94a3b8; --text-muted: #8492a6;
             --border-default: #1e293b; --border-hover: #334155;
             --border-accent: rgba(74, 222, 128, 0.3);
             --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -348,7 +348,7 @@
                 <div class="nav-links">
                     <a href="speaking.html">Speaking</a>
                     <a href="https://github.com/nomadicmehul/nomadicmehul.github.io/blob/main/MANAGE.md" target="_blank" rel="noopener">MANAGE.md</a>
-                    <a href="https://github.com/nomadicmehul/nomadicmehul.github.io/issues" target="_blank" rel="noopener" class="btn btn-primary btn-sm"><i class="fab fa-github"></i> Issues</a>
+                    <a href="https://github.com/nomadicmehul/nomadicmehul.github.io/issues" target="_blank" rel="noopener" class="btn btn-primary btn-sm"><i class="fab fa-github" aria-hidden="true"></i> Issues</a>
                 </div>
             </div>
         </div>
@@ -362,14 +362,14 @@
                 <p>Add or update a speaking event. Slides and other files are saved in the event's own folder on the site and open in the browser, not as a download.</p>
                 <div class="hero-bar">
                     <div class="segmented" role="tablist" aria-label="Mode">
-                        <button role="tab" id="tab-new" aria-selected="true"><i class="fas fa-plus"></i> New event</button>
-                        <button role="tab" id="tab-edit" aria-selected="false"><i class="fas fa-pen"></i> Edit event</button>
+                        <button role="tab" id="tab-new" aria-selected="true"><i class="fas fa-plus" aria-hidden="true"></i> New event</button>
+                        <button role="tab" id="tab-edit" aria-selected="false"><i class="fas fa-pen" aria-hidden="true"></i> Edit event</button>
                     </div>
                     <div class="quick-links">
-                        <a class="btn btn-ghost btn-sm" href="demo-studio.html"><i class="fas fa-code-branch"></i> Demo repos</a>
-                        <a class="btn btn-ghost btn-sm" href="links-studio.html"><i class="fas fa-link"></i> Links page</a>
-                        <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://github.com/nomadicmehul/nomadicmehul.github.io/issues/new?template=add-project.yml"><i class="fas fa-rocket"></i> Add project</a>
-                        <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://github.com/nomadicmehul/nomadicmehul.github.io/issues/new?template=add-testimonial.yml"><i class="fas fa-comment"></i> Add testimonial</a>
+                        <a class="btn btn-ghost btn-sm" href="demo-studio.html"><i class="fas fa-code-branch" aria-hidden="true"></i> Demo repos</a>
+                        <a class="btn btn-ghost btn-sm" href="links-studio.html"><i class="fas fa-link" aria-hidden="true"></i> Links page</a>
+                        <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://github.com/nomadicmehul/nomadicmehul.github.io/issues/new?template=add-project.yml"><i class="fas fa-rocket" aria-hidden="true"></i> Add project</a>
+                        <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://github.com/nomadicmehul/nomadicmehul.github.io/issues/new?template=add-testimonial.yml"><i class="fas fa-comment" aria-hidden="true"></i> Add testimonial</a>
                     </div>
                 </div>
             </div>
@@ -382,7 +382,7 @@
                 <button type="button" class="btn btn-primary btn-sm" id="connect-btn"></button>
             </div>
 
-            <div class="loading" id="loading"><i class="fas fa-circle-notch fa-spin"></i> loading events…</div>
+            <div class="loading" id="loading"><i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i> loading events…</div>
 
             <div class="studio" id="studio" hidden>
                 <form id="form" autocomplete="off" novalidate>
@@ -395,8 +395,8 @@
                         </div>
                         <div class="editing" id="editing" hidden>
                             <div class="what"><b id="editing-title"></b><span id="editing-meta"></span></div>
-                            <button type="button" class="btn btn-ghost btn-sm" id="change-event"><i class="fas fa-arrow-right-arrow-left"></i> Change</button>
-                            <button type="button" class="btn btn-danger btn-sm" id="remove-event"><i class="fas fa-trash"></i> Remove event</button>
+                            <button type="button" class="btn btn-ghost btn-sm" id="change-event"><i class="fas fa-arrow-right-arrow-left" aria-hidden="true"></i> Change</button>
+                            <button type="button" class="btn btn-danger btn-sm" id="remove-event"><i class="fas fa-trash" aria-hidden="true"></i> Remove event</button>
                         </div>
                     </section>
 
@@ -412,7 +412,7 @@
                                 <div class="field">
                                     <label class="lbl" for="f-date">--date <span class="req">*</span></label>
                                     <div class="date-wrap">
-                                        <i class="fas fa-calendar-day"></i>
+                                        <i class="fas fa-calendar-day" aria-hidden="true"></i>
                                         <input class="input" id="f-date" type="date" min="2010-01-01" max="2100-12-31">
                                     </div>
                                     <div class="date-quick">
@@ -425,7 +425,7 @@
                                 <div class="field">
                                     <label class="lbl" for="f-location">--location <span class="req">*</span></label>
                                     <div class="combo">
-                                        <i class="fas fa-map-marker-alt"></i>
+                                        <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
                                         <input class="input" id="f-location" placeholder="Start typing a city…" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="loc-list" spellcheck="false">
                                         <div class="combo-list" id="loc-list" role="listbox" aria-label="Location suggestions" hidden></div>
                                     </div>
@@ -468,11 +468,11 @@
                     <section class="panel">
                         <div class="changes" id="changes" hidden></div>
                         <ul class="checks" id="checks"></ul>
-                        <a class="btn btn-primary btn-lg" id="submit" target="_blank" rel="noopener" href="#"><i class="fab fa-github"></i> <span id="submit-text">Continue on GitHub</span></a>
-                        <button type="button" class="btn btn-primary btn-lg" id="publish" hidden><i class="fas fa-rocket"></i> <span id="publish-text">Publish to site</span></button>
+                        <a class="btn btn-primary btn-lg" id="submit" target="_blank" rel="noopener" href="#"><i class="fab fa-github" aria-hidden="true"></i> <span id="submit-text">Continue on GitHub</span></a>
+                        <button type="button" class="btn btn-primary btn-lg" id="publish" hidden><i class="fas fa-rocket" aria-hidden="true"></i> <span id="publish-text">Publish to site</span></button>
                         <div class="submit-row">
-                            <button type="button" class="btn btn-ghost btn-sm" id="copy"><i class="fas fa-copy"></i> Copy issue text</button>
-                            <button type="button" class="btn btn-ghost btn-sm" id="reset"><i class="fas fa-rotate-left"></i> <span id="reset-text">Start over</span></button>
+                            <button type="button" class="btn btn-ghost btn-sm" id="copy"><i class="fas fa-copy" aria-hidden="true"></i> Copy issue text</button>
+                            <button type="button" class="btn btn-ghost btn-sm" id="reset"><i class="fas fa-rotate-left" aria-hidden="true"></i> <span id="reset-text">Start over</span></button>
                         </div>
                         <div class="kbd" id="kbd">⌘/Ctrl + Enter to continue</div>
                         <details class="issue" id="issue-details"><summary>What gets sent</summary><pre id="body-preview"></pre></details>
@@ -483,16 +483,16 @@
     </main>
 
     <dialog id="next">
-        <h3><i class="fab fa-github" style="color:var(--term-green)"></i> Finish on GitHub</h3>
+        <h3><i class="fab fa-github" aria-hidden="true" style="color:var(--term-green)"></i> Finish on GitHub</h3>
         <p id="next-intro">The issue opened in a new tab with everything filled in.</p>
         <ol class="steps" id="next-steps"></ol>
         <div class="dialog-actions">
-            <a class="btn btn-ghost btn-sm" id="next-reopen" target="_blank" rel="noopener" href="#"><i class="fas fa-up-right-from-square"></i> Open again</a>
-            <button type="button" class="btn btn-primary btn-sm" id="next-done"><i class="fas fa-check"></i> Done</button>
+            <a class="btn btn-ghost btn-sm" id="next-reopen" target="_blank" rel="noopener" href="#"><i class="fas fa-up-right-from-square" aria-hidden="true"></i> Open again</a>
+            <button type="button" class="btn btn-primary btn-sm" id="next-done"><i class="fas fa-check" aria-hidden="true"></i> Done</button>
         </div>
     </dialog>
     <dialog id="connect-dialog">
-        <h3><i class="fab fa-github" style="color:var(--term-green)"></i> Connect GitHub</h3>
+        <h3><i class="fab fa-github" aria-hidden="true" style="color:var(--term-green)"></i> Connect GitHub</h3>
         <p>With a token, the studio saves your event and uploads files to the site itself — no GitHub issue needed. The same token works in Demo Studio. It's kept only in this browser and only sent to api.github.com.</p>
         <ol class="steps">
             <li><span><a href="https://github.com/settings/tokens/new?scopes=public_repo&amp;description=Studios+%28nomadicmehul.dev%29" target="_blank" rel="noopener" style="color:var(--term-green);text-decoration:underline">Create a classic token</a> — <b>public_repo</b> is already ticked (it can update and create public repos, not delete them). Pick an expiry such as 90 days, then <b>Generate token</b>.</span></li>
@@ -503,17 +503,17 @@
         <div class="help" id="token-help"></div>
         <div class="dialog-actions">
             <button type="button" class="btn btn-ghost btn-sm" id="connect-cancel">Cancel</button>
-            <button type="button" class="btn btn-primary btn-sm" id="connect-save"><i class="fas fa-plug"></i> Connect</button>
+            <button type="button" class="btn btn-primary btn-sm" id="connect-save"><i class="fas fa-plug" aria-hidden="true"></i> Connect</button>
         </div>
     </dialog>
 
     <dialog id="publish-dialog">
-        <h3><i class="fas fa-rocket" style="color:var(--term-green)"></i> <span id="pub-title">Publishing</span></h3>
+        <h3><i class="fas fa-rocket" aria-hidden="true" style="color:var(--term-green)"></i> <span id="pub-title">Publishing</span></h3>
         <p id="pub-intro"></p>
         <ol class="progress" id="pub-steps"></ol>
         <div class="dialog-actions">
-            <a class="btn btn-ghost btn-sm" id="pub-view" href="speaking.html" target="_blank" rel="noopener" hidden><i class="fas fa-up-right-from-square"></i> View speaking page</a>
-            <button type="button" class="btn btn-primary btn-sm" id="pub-done" disabled><i class="fas fa-check"></i> Done</button>
+            <a class="btn btn-ghost btn-sm" id="pub-view" href="speaking.html" target="_blank" rel="noopener" hidden><i class="fas fa-up-right-from-square" aria-hidden="true"></i> View speaking page</a>
+            <button type="button" class="btn btn-primary btn-sm" id="pub-done" disabled><i class="fas fa-check" aria-hidden="true"></i> Done</button>
         </div>
     </dialog>
     <div class="toast" id="toast" role="status"></div>
@@ -625,7 +625,7 @@
                 ? (EXTRA ? `<b style="color:var(--term-amber)">⚠ This token can also: ${esc(EXTRA)}.</b> Create one with only <b>public_repo</b> to limit the damage if it ever leaks. ` : '')
                   + `<b>Connected as ${esc(LOGIN || OWNER)}.</b> Choose slide files right here; <b>Publish to site</b> saves everything in one step. <a href="https://github.com/settings/tokens" target="_blank" rel="noopener" style="text-decoration:underline">Manage or revoke the token</a>`
                 : '<b>Upload slides right here?</b> Connect GitHub with a token and the studio publishes for you. Without it, you finish on GitHub by dropping files into an issue.';
-            $('connect-btn').innerHTML = on ? '<i class="fas fa-plug-circle-xmark"></i> Disconnect' : '<i class="fas fa-plug"></i> Connect GitHub';
+            $('connect-btn').innerHTML = on ? '<i class="fas fa-plug-circle-xmark" aria-hidden="true"></i> Disconnect' : '<i class="fas fa-plug" aria-hidden="true"></i> Connect GitHub';
             $('connect-btn').className = 'btn btn-sm ' + (on ? 'btn-ghost' : 'btn-primary');
         }
         $('connect-btn').addEventListener('click', () => {
@@ -636,7 +636,7 @@
         $('connect-save').addEventListener('click', async () => {
             const token = $('token-input').value.trim();
             if (!token) { $('token-help').textContent = 'Paste the token first.'; return; }
-            $('token-help').className = 'help'; $('token-help').innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> checking…';
+            $('token-help').className = 'help'; $('token-help').innerHTML = '<i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i> checking…';
             try {
                 LOGIN = await verifyToken(token);
                 storeToken(token, $('token-remember').checked);
@@ -651,7 +651,7 @@
                 const [ev, ro] = await Promise.all([fetch('data/speaking.json', { cache: 'no-cache' }), fetch('data/roles.json', { cache: 'no-cache' })]);
                 EVENTS = await ev.json(); ROLES = await ro.json();
             } catch (e) {
-                $('loading').innerHTML = '<i class="fas fa-triangle-exclamation"></i> Couldn\'t load data/speaking.json — serve the site over HTTP (python3 -m http.server).';
+                $('loading').innerHTML = '<i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Couldn\'t load data/speaking.json — serve the site over HTTP (python3 -m http.server).';
                 return;
             }
             LABELS = entryLabels(EVENTS);
@@ -842,8 +842,8 @@
                 .filter(l => !q || l.toLowerCase().includes(q.toLowerCase()))
                 .sort((a, b) => PAST_LOCS[b] - PAST_LOCS[a])
                 .slice(0, q ? 5 : 6)
-                .map(l => ({ value: l, icon: /virtual|global/i.test(l) ? '<i class="fas fa-globe"></i>' : '<i class="fas fa-clock-rotate-left"></i>', sub: `${PAST_LOCS[l]} event${PAST_LOCS[l] > 1 ? 's' : ''}` }));
-            const online = q ? ONLINE.filter(l => l.toLowerCase().startsWith(q.toLowerCase()) && !PAST_LOCS[l]).map(l => ({ value: l, icon: '<i class="fas fa-globe"></i>', sub: 'online' })) : [];
+                .map(l => ({ value: l, icon: /virtual|global/i.test(l) ? '<i class="fas fa-globe" aria-hidden="true"></i>' : '<i class="fas fa-clock-rotate-left" aria-hidden="true"></i>', sub: `${PAST_LOCS[l]} event${PAST_LOCS[l] > 1 ? 's' : ''}` }));
+            const online = q ? ONLINE.filter(l => l.toLowerCase().startsWith(q.toLowerCase()) && !PAST_LOCS[l]).map(l => ({ value: l, icon: '<i class="fas fa-globe" aria-hidden="true"></i>', sub: 'online' })) : [];
             renderLocations(q, [...past, ...online], q.length >= 2 ? (geoCache[q.toLowerCase()] || 'loading') : null);
             clearTimeout(locTimer);
             if (q.length >= 2 && !geoCache[q.toLowerCase()]) locTimer = setTimeout(() => searchCities(q), 220);
@@ -874,7 +874,7 @@
             const opt = (o, i) => `<div class="combo-opt" role="option" id="loc-${i}" data-i="${i}" aria-selected="false"><span class="flag">${o.icon}</span><span class="main">${highlight(o.value, q)}</span><span class="sub">${esc(o.sub)}</span></div>`;
             let html = '';
             if (mine.length) html += '<div class="combo-head">Used before</div>' + mine.map(opt).join('');
-            if (cities === 'loading') html += '<div class="combo-note"><i class="fas fa-circle-notch fa-spin"></i> Searching cities…</div>';
+            if (cities === 'loading') html += '<div class="combo-note"><i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i> Searching cities…</div>';
             else if (cities === 'offline') html += '<div class="combo-note">City search is unavailable — type it as “City, Country”.</div>';
             else if (cityOpts.length) html += '<div class="combo-head">Cities</div>' + cityOpts.map((o, i) => opt(o, i + mine.length)).join('');
             else if (cities && !mine.length) html += `<div class="combo-note">No matches — “${esc(q)}” will be used as typed.</div>`;
@@ -928,7 +928,7 @@
         function renderTopics() {
             const box = $('topic-box');
             box.querySelectorAll('.tag').forEach(t => t.remove());
-            box.insertAdjacentHTML('afterbegin', state.topics.map((t, i) => `<span class="tag">${esc(t)}<button type="button" data-del="${i}" aria-label="Remove ${esc(t)}"><i class="fas fa-xmark"></i></button></span>`).join(''));
+            box.insertAdjacentHTML('afterbegin', state.topics.map((t, i) => `<span class="tag">${esc(t)}<button type="button" data-del="${i}" aria-label="Remove ${esc(t)}"><i class="fas fa-xmark" aria-hidden="true"></i></button></span>`).join(''));
             const chosen = new Set(state.topics.map(t => t.toLowerCase()));
             $('topic-sugg').innerHTML = TOPICS.filter(t => !chosen.has(t.toLowerCase())).slice(0, 14)
                 .map(t => `<button type="button" class="chip sugg" data-topic="${esc(t)}">${esc(t)}</button>`).join('');
@@ -943,16 +943,16 @@
                     <div class="res-type t-${esc(r.type)}"><i class="${meta.icon}"></i> ${esc(meta.name || r.type)}</div>
                     <div class="res-body">
                         ${r.upload ? (connected()
-                              ? (r.file ? `<div class="chosen"><i class="fas fa-file-circle-check"></i><span>${esc(r.file.name)}</span> <span style="color:var(--text-muted)">${kb(r.file.size)}</span></div>` : '')
-                                + `<label class="btn btn-ghost btn-sm pick-file"><input type="file"><i class="fas fa-folder-open"></i> ${r.file ? 'Choose another file' : 'Choose file (or drop it here)'}</label>`
-                              : `<div class="upload-note"><i class="fas fa-paperclip"></i><span>You'll drag the file in on GitHub (PDF or PPTX). It's saved to this event's folder and opens in a new tab. <b>Connect GitHub</b> at the top to choose it here instead.</span></div>`)
-                          : local ? `<div class="local-file"><i class="fas fa-file"></i> ${esc(resolveUrl(r.url))}</div>`
+                              ? (r.file ? `<div class="chosen"><i class="fas fa-file-circle-check" aria-hidden="true"></i><span>${esc(r.file.name)}</span> <span style="color:var(--text-muted)">${kb(r.file.size)}</span></div>` : '')
+                                + `<label class="btn btn-ghost btn-sm pick-file"><input type="file"><i class="fas fa-folder-open" aria-hidden="true"></i> ${r.file ? 'Choose another file' : 'Choose file (or drop it here)'}</label>`
+                              : `<div class="upload-note"><i class="fas fa-paperclip" aria-hidden="true"></i><span>You'll drag the file in on GitHub (PDF or PPTX). It's saved to this event's folder and opens in a new tab. <b>Connect GitHub</b> at the top to choose it here instead.</span></div>`)
+                          : local ? `<div class="local-file"><i class="fas fa-file" aria-hidden="true"></i> ${esc(resolveUrl(r.url))}</div>`
                           : `<input class="input" data-k="url" value="${esc(r.url)}" placeholder="${esc(meta.ph)}" aria-label="${esc(meta.name)} URL">`}
                         <input class="input res-label" data-k="label" value="${esc(r.label)}" placeholder="Button text: ${esc(meta.label)}" aria-label="Button text">
                     </div>
                     <div class="res-actions">
-                        ${meta.upload ? `<button type="button" class="icon-btn${r.upload ? ' on' : ''}" data-act="upload" title="${r.upload ? 'Use a URL instead' : 'Upload a file'}" aria-pressed="${!!r.upload}"><i class="fas fa-${r.upload ? 'link' : 'paperclip'}"></i></button>` : ''}
-                        <button type="button" class="icon-btn del" data-act="del" title="Remove"><i class="fas fa-xmark"></i></button>
+                        ${meta.upload ? `<button type="button" class="icon-btn${r.upload ? ' on' : ''}" data-act="upload" title="${r.upload ? 'Use a URL instead' : 'Upload a file'}" aria-pressed="${!!r.upload}"><i class="fas fa-${r.upload ? 'link' : 'paperclip'}" aria-hidden="true"></i></button>` : ''}
+                        <button type="button" class="icon-btn del" data-act="del" title="Remove"><i class="fas fa-xmark" aria-hidden="true"></i></button>
                     </div>
                 </div>`;
             }).join('') || '<div class="help">No links yet — add the event page, slides, a recording…</div>';
@@ -967,7 +967,7 @@
             const res = s.resources.filter(r => r.url || r.upload).map(r => {
                 const m = RES[r.type] || { icon: 'fas fa-link', label: r.type };
                 const label = esc(r.label || m.label);
-                return r.upload ? `<span class="resource-link type-${esc(r.type)} pending" title="${r.file ? esc(r.file.name) : 'File to upload'}"><i class="fas fa-paperclip"></i> ${label}</span>`
+                return r.upload ? `<span class="resource-link type-${esc(r.type)} pending" title="${r.file ? esc(r.file.name) : 'File to upload'}"><i class="fas fa-paperclip" aria-hidden="true"></i> ${label}</span>`
                     : `<a class="resource-link type-${esc(r.type)}" href="${esc(resolveUrl(r.url))}" target="_blank" rel="noopener"><i class="${m.icon}"></i> ${label}</a>`;
             }).join('');
             $('preview').innerHTML = `
@@ -976,15 +976,15 @@
                     <h4 class="${s.title.trim() ? '' : 'placeholder'}">${esc(s.title.trim() || 'Event title')}</h4>
                     ${roles ? `<div class="event-roles">${roles}</div>` : ''}
                     <div class="event-meta">
-                        <span class="event-date"><i class="fas fa-calendar-day"></i> ${date}</span>
-                        <span><i class="fas fa-map-marker-alt"></i> ${esc(s.location.trim() || 'Location')}</span>
+                        <span class="event-date"><i class="fas fa-calendar-day" aria-hidden="true"></i> ${date}</span>
+                        <span><i class="fas fa-map-marker-alt" aria-hidden="true"></i> ${esc(s.location.trim() || 'Location')}</span>
                     </div>
                     <div class="event-topics">${s.topics.map(t => `<span class="event-topic">${esc(t)}</span>`).join('')}</div>
                     ${res ? `<div class="event-resources">${res}</div>` : ''}
                 </div>`;
             const hasFiles = s.resources.some(r => r.upload || (r.url && !isUrl(r.url)));
             $('folder').hidden = !(hasFiles && s.title.trim() && s.date);
-            if (!$('folder').hidden) $('folder').innerHTML = `<i class="fas fa-folder-open"></i>Files go to ${esc(folderOf(s.title.trim(), s.date))}`;
+            if (!$('folder').hidden) $('folder').innerHTML = `<i class="fas fa-folder-open" aria-hidden="true"></i>Files go to ${esc(folderOf(s.title.trim(), s.date))}`;
         }
 
         // ---------- validation ----------
@@ -1105,7 +1105,7 @@
             if (uploads) items.push(on ? [true, `${uploads} file${uploads > 1 ? 's' : ''} to upload`] : ['warn', `${uploads} file${uploads > 1 ? 's' : ''} to drag in on GitHub`]);
             if (ch) items.unshift([nChanges > 0, nChanges ? `${nChanges} change${nChanges > 1 ? 's' : ''}` : 'No changes yet']);
             $('checks').innerHTML = items.map(([ok, text]) =>
-                `<li class="${ok === 'warn' ? 'warn' : ok ? 'ok' : 'err'}"><i class="fas fa-${ok === 'warn' ? 'paperclip' : ok ? 'check' : 'circle-exclamation'}"></i><span>${esc(text)}</span></li>`).join('');
+                `<li class="${ok === 'warn' ? 'warn' : ok ? 'ok' : 'err'}"><i class="fas fa-${ok === 'warn' ? 'paperclip' : ok ? 'check' : 'circle-exclamation'}" aria-hidden="true"></i><span>${esc(text)}</span></li>`).join('');
 
             $('changes').hidden = !nChanges;
             if (ch) $('changes').innerHTML = [
@@ -1155,11 +1155,11 @@
         });
 
         let armTimer;
-        function disarmRemove() { clearTimeout(armTimer); const b = $('remove-event'); b.classList.remove('armed'); b.innerHTML = '<i class="fas fa-trash"></i> Remove event'; }
+        function disarmRemove() { clearTimeout(armTimer); const b = $('remove-event'); b.classList.remove('armed'); b.innerHTML = '<i class="fas fa-trash" aria-hidden="true"></i> Remove event'; }
         $('remove-event').addEventListener('click', () => {
             const b = $('remove-event');
             if (!b.classList.contains('armed')) {
-                b.classList.add('armed'); b.innerHTML = '<i class="fas fa-triangle-exclamation"></i> Click again to remove';
+                b.classList.add('armed'); b.innerHTML = '<i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Click again to remove';
                 armTimer = setTimeout(disarmRemove, 4000); return;
             }
             disarmRemove();
@@ -1177,7 +1177,7 @@
         const fileSets = events => new Set(events.flatMap(e => (e.resources || []).map(r => localPath(r.url)).filter(Boolean)));
 
         function progress(steps) {
-            $('pub-steps').innerHTML = steps.map(s => `<li class="${s.state}"><i class="fas fa-${{ wait: 'circle', run: 'circle-notch fa-spin', ok: 'check', err: 'xmark' }[s.state]}"></i><span>${s.text}${s.note ? `<small>${s.note}</small>` : ''}</span></li>`).join('');
+            $('pub-steps').innerHTML = steps.map(s => `<li class="${s.state}"><i class="fas fa-${{ wait: 'circle', run: 'circle-notch fa-spin', ok: 'check', err: 'xmark' }[s.state]}" aria-hidden="true"></i><span>${s.text}${s.note ? `<small>${s.note}</small>` : ''}</span></li>`).join('');
         }
 
         async function publish(action) {
