@@ -292,7 +292,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      pages: read   # configure-pages reads the Pages settings
+      pages: write   # configure-pages reads the Pages settings (write, as in GitHub's starter workflow)
     steps:
       - name: Checkout
         uses: actions/checkout@v7
