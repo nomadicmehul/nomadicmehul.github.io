@@ -404,6 +404,18 @@
         // What connect.html's safeUrl() accepts, a bit stricter (a domain after https://, an address after mailto:)
         const URL_OK = /^(https?:\/\/[^\s/]+\.[^\s]+|mailto:[^\s@]+@\S+|assets\/\S+|[\w-]+\.html(#[\w-]*)?)$/i;
         const ICON_OK = /^(fa[sbr]|fa-(solid|brands|regular)) fa-[a-z0-9-]+$/;
+        const PAGES = ['index', 'speaking', 'projects', 'blog', 'connect'];   // the site's pages a link can open (optionally with #anchor)
+        const pageOf = url => (url.match(/^([\w-]+)\.html(#[\w-]*)?$/i) || [])[1];   // Pages paths are case-sensitive
+
+        // assets/… paths are checked against the site (HEAD request): path → true, false (missing), null (couldn't tell) or a pending Promise
+        const assetState = {};
+        const assetPaths = () => [state.profile.avatar, ...state.socials.map(s => s.url), ...state.sections.flatMap(s => s.links.map(l => l.url || ''))]
+            .map(u => u.trim()).filter(u => /^assets\/\S+$/.test(u));
+        function checkAssets() {   // resolves once every path is known; each path is requested once
+            return Promise.all([...new Set(assetPaths())].map(path => path in assetState ? assetState[path]
+                : (assetState[path] = fetch(encodeURI(path), { method: 'HEAD', cache: 'no-store' }).then(r => r.status === 404 ? false : r.ok || null, () => null)
+                    .then(ok => { assetState[path] = ok; changed(); return ok; }))));
+        }
 
         // Same list as BRANDS in connect.html (keep in sync): the icon a link gets when it has none
         const BRANDS = [
@@ -451,27 +463,34 @@
         let state = null;          // what's being edited
         let liveText = '';         // links.json exactly as loaded (to spot changes made on GitHub meanwhile)
         let liveOut = '';          // serialize() of the loaded file: "no changes" means output === liveOut
+        let liveFrom = '';         // where liveText came from: 'github' (contents API) or 'site' (the deployed copy)
         let showAll = false;       // after a publish attempt, show every error, not only touched rows
         const touched = new Set();
 
         // ---------- model ----------
         const str = v => typeof v === 'string' ? v : '';
+        const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+        // keys this page doesn't edit (added by hand in the file) ride along in `extra` and are written back unchanged
+        const extraOf = (o, known) => Object.fromEntries(Object.entries(o).filter(([k]) => !known.includes(k)));
         function normalize(d) {
-            d = d && typeof d === 'object' ? d : {};
-            const p = d.profile || {};
+            d = obj(d);
+            const p = obj(d.profile);
             return {
-                profile: { name: str(p.name), handle: str(p.handle), tagline: str(p.tagline), bio: str(p.bio), avatar: str(p.avatar) },
-                socials: (Array.isArray(d.socials) ? d.socials : []).map(s => ({ label: str(s.label), url: str(s.url), icon: str(s.icon), hidden: !!s.hidden })),
-                sections: (Array.isArray(d.sections) ? d.sections : []).map(s => ({
+                profile: { name: str(p.name), handle: str(p.handle), tagline: str(p.tagline), bio: str(p.bio), avatar: str(p.avatar), extra: extraOf(p, ['name', 'handle', 'tagline', 'bio', 'avatar']) },
+                socials: (Array.isArray(d.socials) ? d.socials : []).map(obj).map(s => ({ label: str(s.label), url: str(s.url), icon: str(s.icon), hidden: !!s.hidden, extra: extraOf(s, ['label', 'url', 'icon', 'hidden']) })),
+                sections: (Array.isArray(d.sections) ? d.sections : []).map(obj).map(s => ({
                     title: str(s.title),
-                    links: (Array.isArray(s.links) ? s.links : []).map(l => l.auto ? { auto: String(l.auto) }
-                        : { label: str(l.label), description: str(l.description), url: str(l.url), icon: str(l.icon), highlight: !!l.highlight, hidden: !!l.hidden }),
+                    links: (Array.isArray(s.links) ? s.links : []).map(obj).map(l => l.auto ? { auto: String(l.auto), hidden: !!l.hidden, extra: extraOf(l, ['auto', 'hidden']) }
+                        : { label: str(l.label), description: str(l.description), url: str(l.url), icon: str(l.icon), highlight: !!l.highlight, hidden: !!l.hidden, extra: extraOf(l, ['label', 'description', 'url', 'icon', 'highlight', 'hidden']) }),
+                    extra: extraOf(s, ['title', 'links']),
                 })),
+                extra: extraOf(d, ['profile', 'socials', 'sections']),
             };
         }
         // The JSON written to data/links.json: empty optional fields left out, keys in the file's order
         function serialize(s) {
             const t = v => v.trim();
+            const withExtra = (o, x) => { for (const [k, v] of Object.entries(x.extra || {})) if (!(k in o)) o[k] = v; return o; };   // unknown keys after ours
             const profile = { name: t(s.profile.name) };
             for (const k of ['handle', 'tagline', 'bio', 'avatar']) if (t(s.profile[k])) profile[k] = t(s.profile[k]);
             const item = (x, withDesc) => {
@@ -481,13 +500,14 @@
                 if (t(x.icon)) o.icon = t(x.icon);
                 if (x.highlight) o.highlight = true;
                 if (x.hidden) o.hidden = true;
-                return o;
+                return withExtra(o, x);
             };
-            const out = {
-                profile,
+            const auto = l => withExtra(l.hidden ? { auto: l.auto, hidden: true } : { auto: l.auto }, l);
+            const out = withExtra({
+                profile: withExtra(profile, s.profile),
                 socials: s.socials.map(x => item(x, false)),
-                sections: s.sections.map(sec => ({ title: t(sec.title), links: sec.links.map(l => l.auto ? { auto: l.auto } : item(l, true)) })),
-            };
+                sections: s.sections.map(sec => withExtra({ title: t(sec.title), links: sec.links.map(l => l.auto ? auto(l) : item(l, true)) }, sec)),
+            }, s);
             return JSON.stringify(out, null, 2) + '\n';   // same bytes as Python json.dumps(indent=2, ensure_ascii=False)
         }
         const getPath = path => path.split('.').reduce((o, k) => o?.[k], state);
@@ -509,23 +529,30 @@
             } catch (_) {}
             TOKEN = token;
         }
+        // invalid: the token itself is wrong (expired, someone else's, missing scope), not a network or GitHub hiccup
+        const tokenError = (msg, invalid) => Object.assign(new Error(msg), { invalid });
         async function verifyToken(token) {
-            const res = await fetch(API + '/user', { headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}` } });
-            if (res.status === 401) throw new Error("GitHub didn't accept this token — check it was copied completely and hasn't expired.");
-            if (!res.ok) throw new Error(`GitHub answered HTTP ${res.status}.`);
+            const res = await fetch(API + '/user', { headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}` }, cache: 'no-store' });
+            if (res.status === 401) throw tokenError("GitHub didn't accept this token — check it was copied completely and hasn't expired.", true);
+            if (!res.ok) throw tokenError(`GitHub answered HTTP ${res.status}.`, false);
             const user = await res.json();
-            if (user.login.toLowerCase() !== OWNER) throw new Error(`This token belongs to ${user.login}, not ${OWNER}.`);
-            const scopes = res.headers.get('x-oauth-scopes');
-            if (scopes !== null && !/\b(public_)?repo\b/.test(scopes)) throw new Error('The token needs the public_repo scope.');
-            EXTRA = scopes === null ? '' : scopes.split(',').map(x => x.trim()).filter(x => x && x !== 'public_repo').join(', ');
+            if (user.login.toLowerCase() !== OWNER) throw tokenError(`This token belongs to ${user.login}, not ${OWNER}.`, true);
+            const header = res.headers.get('x-oauth-scopes');   // only classic tokens send this
+            const scopes = header === null ? null : header.split(',').map(x => x.trim()).filter(Boolean);
+            if (scopes && !scopes.includes('public_repo') && !scopes.includes('repo')) throw tokenError('The token needs the public_repo scope.', true);
+            EXTRA = scopes ? scopes.filter(x => x !== 'public_repo').join(', ') : '';
             return user.login;
         }
         async function call(method, path, body) {
             const res = await fetch(API + path, { method, headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${TOKEN}`, 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' }, body: body && JSON.stringify(body), cache: 'no-store' });
             const data = res.status === 204 ? null : await res.json().catch(() => null);
-            if (!res.ok) throw new Error(`${data?.message || res.statusText} (HTTP ${res.status})`);
+            if (!res.ok) throw Object.assign(new Error(`${data?.message || res.statusText} (HTTP ${res.status})`), { status: res.status });
             return data;
         }
+        // an error whose message is HTML built here (links), never text from GitHub or the user
+        const htmlError = html => Object.assign(new Error(html), { html: true });
+        // links.json on main, straight from GitHub: the deployed copy lags behind (or stays old if a deploy failed)
+        const fetchLive = () => call('GET', `/repos/${REPO}/contents/${FILE}?ref=main`).then(cur => ({ text: b64decode(cur.content), sha: cur.sha }));
         const connected = () => !!TOKEN;
         function renderConnect() {
             const on = connected();
@@ -551,33 +578,67 @@
                 LOGIN = await verifyToken(token);
                 storeToken(token, $('token-remember').checked);
                 $('connect-dialog').close(); renderConnect(); toast(`Connected as ${LOGIN}`);
+                if (liveFrom !== 'github') useGitHubBase();
             } catch (e) { $('token-help').className = 'help err'; $('token-help').textContent = e.message; }
         });
         $('token-input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('connect-save').click(); } });
 
         // ---------- load ----------
         async function load() {
+            loadToken();
+            let text = null;
+            // connected: start from GitHub's copy, so a deploy that's still running (or failed) doesn't block publishing
+            if (TOKEN) try { text = (await fetchLive()).text; liveFrom = 'github'; } catch (_) {}
             try {
-                const res = await fetch(FILE, { cache: 'no-cache' });
-                if (!res.ok) throw new Error();
-                liveText = await res.text();
-                state = normalize(JSON.parse(liveText));
+                if (text === null) {
+                    const res = await fetch(FILE, { cache: 'no-cache' });
+                    if (!res.ok) throw new Error();
+                    text = await res.text(); liveFrom = 'site';
+                }
+                state = normalize(JSON.parse(text));
             } catch (_) {
                 $('loading').innerHTML = '<i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Couldn\'t load data/links.json — serve the site over HTTP (python3 -m http.server).';
                 return;
             }
+            liveText = text;
             liveOut = serialize(state);
-            let draft = null;
-            try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch (_) {}
-            if (draft && typeof draft === 'object') {
-                const d = normalize(draft);
-                if (serialize(d) !== liveOut) { state = d; setTimeout(() => toast('Restored your unsaved changes — “Discard changes” goes back to the live version'), 300); }
-            }
-            loadToken();
-            if (TOKEN) verifyToken(TOKEN).then(l => { LOGIN = l; renderConnect(); }).catch(() => { storeToken(null); renderConnect(); toast('Your saved GitHub token stopped working — connect again'); });
+            restoreDraft();
+            if (TOKEN) verifyToken(TOKEN).then(l => { LOGIN = l; renderConnect(); }).catch(e => {
+                if (!e.invalid) { toast("Couldn't verify the GitHub token right now — it's kept; publishing will say if it fails"); return; }
+                storeToken(null); renderConnect(); toast('Your saved GitHub token stopped working — connect again');
+            });
             renderConnect();
             $('loading').hidden = true; $('studio').hidden = false;
             renderAll();
+            checkAssets();
+        }
+
+        // A draft is { base: the links.json text it started from, output }. If links.json changed since then
+        // (published from here, another device or GitHub), publishing the draft would undo that: ask first.
+        function restoreDraft() {
+            let draft = null, d = null;
+            try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch (_) {}
+            if (!draft || typeof draft !== 'object') return;
+            const old = typeof draft.output !== 'string';   // saved before drafts had a base: just the JSON
+            try { d = normalize(old ? draft : JSON.parse(draft.output)); } catch (_) { return; }
+            if (serialize(d) === liveOut) return;
+            if ((old || draft.base !== liveText) && !confirm('links.json has changed since you started your unsaved draft.\n\nOK — keep the draft. Check it before publishing: it would undo those newer changes.\nCancel — discard the draft and edit the current version.')) {
+                try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+                return;
+            }
+            state = d;
+            setTimeout(() => toast('Restored your unsaved changes — “Discard changes” goes back to the live version'), 300);
+        }
+
+        // connected after the page loaded the deployed copy: use GitHub's copy as the base, unless you've started editing
+        async function useGitHubBase() {
+            let live;
+            try { live = await fetchLive(); } catch (_) { return; }
+            if (live.text === liveText) { liveFrom = 'github'; return; }
+            if (output !== liveOut) { toast('links.json on GitHub is newer than the copy you started from — Publish will ask you to reload'); return; }
+            try { state = normalize(JSON.parse(live.text)); } catch (_) { return; }
+            liveText = live.text; liveOut = serialize(state); liveFrom = 'github';
+            touched.clear(); renderAll(); checkAssets(); toast('Loaded the latest links.json from GitHub');
         }
 
         // ---------- editor ----------
@@ -621,10 +682,10 @@
                         + actBtn('down', p, 'fa-arrow-down', 'Move down').replace('>', last ? ' disabled>' : '>');
             if (l.auto) {
                 const a = AUTOS[l.auto] || { name: l.auto, icon: 'fas fa-question', about: 'Unknown auto card.' };
-                return `<div class="item auto" data-row="${p}">
+                return `<div class="item auto ${l.hidden ? 'off' : ''}" data-row="${p}">
                     <span class="item-icon" aria-hidden="true"><i class="${a.icon}"></i></span>
-                    <div class="item-body"><b><i class="fas fa-wand-magic-sparkles" aria-hidden="true" style="color:var(--term-amber);font-size:.8em"></i> ${esc(a.name)} <span class="muted">· auto</span></b><span class="muted">${esc(a.about)}</span></div>
-                    <div class="item-actions"><span></span>${moves}<span></span><span></span>${actBtn('del', p, 'fa-trash', 'Remove', 'del')}</div>
+                    <div class="item-body"><b><i class="fas fa-wand-magic-sparkles" aria-hidden="true" style="color:var(--term-amber);font-size:.8em"></i> ${esc(a.name)} <span class="muted">· auto${l.hidden ? ' · hidden' : ''}</span></b><span class="muted">${esc(a.about)}</span></div>
+                    <div class="item-actions"><span></span>${moves}${actBtn('hide', p, l.hidden ? 'fa-eye-slash' : 'fa-eye', l.hidden ? 'Hidden — click to show' : 'Shown — click to hide', 'eye' + (l.hidden ? ' on' : ''))}<span></span>${actBtn('del', p, 'fa-trash', 'Remove', 'del')}</div>
                 </div>`;
             }
             return `<div class="item ${l.hidden || !l.url.trim() ? 'off' : ''} ${l.highlight ? 'hl' : ''}" data-row="${p}">
@@ -680,11 +741,14 @@
             if (!state.profile.name.trim()) errs.push({ row: 'profile.name', field: 'profile.name', msg: 'Your name is required', where: 'Profile' });
             const av = state.profile.avatar.trim();
             if (av && !/^(https:\/\/\S+|assets\/\S+)$/.test(av)) errs.push({ row: 'profile.avatar', field: 'profile.avatar', msg: 'Photo must be https://… or assets/…', where: 'Profile' });
+            else if (assetState[av] === false) errs.push({ row: 'profile.avatar', field: 'profile.avatar', msg: `${av} isn't on the site`, where: 'Profile' });
             const checkItem = (item, p, where) => {
                 const url = item.url.trim();
                 if (!item.label.trim()) errs.push({ row: p, field: `${p}.label`, msg: 'Needs a name', where });
                 if (url && PREFIXES.has(url.toLowerCase())) errs.push({ row: p, field: `${p}.url`, msg: 'Finish the link (add your username)', where });
                 else if (url && !URL_OK.test(url)) errs.push({ row: p, field: `${p}.url`, msg: 'Link must start with https://, mailto:, assets/ or be a page like speaking.html', where });
+                else if (pageOf(url) && !PAGES.includes(pageOf(url))) errs.push({ row: p, field: `${p}.url`, msg: `No such page — use ${PAGES.map(x => x + '.html').join(', ')}`, where });
+                else if (assetState[url] === false) errs.push({ row: p, field: `${p}.url`, msg: `${url} isn't on the site — check the path`, where });
                 if (item.icon.trim() && !ICON_OK.test(item.icon.trim())) errs.push({ row: p, field: null, msg: 'Icon must look like "fas fa-rocket"', where });
             };
             state.socials.forEach((s, i) => checkItem(s, `socials.${i}`, `Social · ${s.label || '#' + (i + 1)}`));
@@ -721,7 +785,7 @@
             $('status-text').textContent = dirty ? 'unsaved changes' : 'no changes — same as the live page';
             const visible = state.socials.filter(s => s.url.trim() && !s.hidden).length;
             const links = state.sections.flatMap(s => s.links);
-            const shownLinks = links.filter(l => l.auto || (l.url.trim() && !l.hidden)).length;
+            const shownLinks = links.filter(l => !l.hidden && (l.auto || l.url.trim())).length;
             const parked = [...state.socials, ...links.filter(l => !l.auto)].filter(x => !x.url.trim()).length;
             const checks = [];
             if (errs.length) errs.slice(0, 6).forEach((e, k) => checks.push(`<li class="err"><i class="fas fa-xmark" aria-hidden="true"></i><button type="button" data-goto="${k}">${esc(e.where)}: ${esc(e.msg)}</button></li>`));
@@ -744,7 +808,7 @@
             $('discard').disabled = !dirty;
             $('json').textContent = output;
 
-            try { dirty ? localStorage.setItem(DRAFT_KEY, output) : localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+            try { dirty ? localStorage.setItem(DRAFT_KEY, JSON.stringify({ base: liveText, output })) : localStorage.removeItem(DRAFT_KEY); } catch (_) {}
             clearTimeout(previewTimer); previewTimer = setTimeout(sendPreview, 120);
             return errs;
         }
@@ -772,6 +836,7 @@
             const path = e.target.dataset?.path; if (!path) return;
             touched.add(path.startsWith('profile.') ? path : path.replace(/\.(label|url|description|title)$/, ''));
             changed();
+            if (/(\.url|avatar)$/.test(path)) checkAssets();   // a new assets/… path: does the file exist?
         });
         $('form').addEventListener('submit', e => e.preventDefault());
 
@@ -876,9 +941,14 @@
             showAll = true; changed(); toast(btn.dataset.why); return true;
         }
 
+        let publishing = false;
         async function publish() {
-            if (blockedWhy($('publish'))) return;
+            if (publishing || blockedWhy($('publish'))) return;
+            publishing = true;
+            await checkAssets();   // assets/… files that don't exist on the site show up as errors
+            if (blockedWhy($('publish'))) { publishing = false; return; }
             const text = output;
+            let commitLink = '';
             const steps = [
                 { text: 'Check links.json on GitHub', state: 'wait' },
                 { text: 'Save your links', state: 'wait' },
@@ -893,47 +963,59 @@
             progress(steps); $('publish-dialog').showModal();
             try {
                 run();
-                const cur = await call('GET', `/repos/${REPO}/contents/${FILE}?ref=main`);
-                if (b64decode(cur.content) !== liveText)
-                    throw new Error('links.json was changed on GitHub after this page loaded. Reload the page (your edits are kept as a draft, so re-check them against the new version) and publish again.');
+                const cur = await fetchLive();
+                if (cur.text !== liveText)
+                    throw new Error('links.json was changed on GitHub after this page loaded, so nothing was saved. Reload the page: it loads the new version and asks whether to keep your draft (re-check it against the new version before publishing again).');
                 ok();
 
                 run();
                 const res = await call('PUT', `/repos/${REPO}/contents/${FILE}`, { message: 'data: update connect page links', content: b64encode(text), sha: cur.sha, branch: 'main' });
                 const c = res.commit;
-                liveText = text; liveOut = text;
+                liveText = text; liveOut = text; liveFrom = 'github';
                 try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
                 changed();
-                ok(`<a href="https://github.com/${REPO}/commit/${c.sha}" target="_blank" rel="noopener">commit ${c.sha.slice(0, 7)}</a>`);
+                commitLink = `<a href="https://github.com/${REPO}/commit/${c.sha}" target="_blank" rel="noopener">commit ${c.sha.slice(0, 7)}</a>`;
+                ok(commitLink);
 
                 run('GitHub Pages is building it');
                 const since = Date.parse(c.committer?.date || new Date().toISOString()) - 5000;
-                let live = null, failed = null;
+                let live = null, failed = null, lastErr = null;
                 for (let n = 0; n < 70 && !live && !failed; n++) {
                     await sleep(n < 4 ? 4000 : 6000);
-                    const runs = (await call('GET', `/repos/${REPO}/actions/workflows/deploy.yml/runs?branch=main&per_page=10`)).workflow_runs || [];
+                    let runs;
+                    try { runs = (await call('GET', `/repos/${REPO}/actions/workflows/deploy.yml/runs?branch=main&per_page=10`)).workflow_runs || []; lastErr = null; }
+                    catch (e) { lastErr = e; steps[i].note = `couldn't check the deploy (${esc(e.message)}) — trying again`; progress(steps); continue; }
                     const ours = runs.filter(r => Date.parse(r.created_at) >= since);
                     live = ours.find(r => r.conclusion === 'success');
                     const newest = ours[0];
                     if (!live && newest?.status === 'completed' && !['success', 'cancelled'].includes(newest.conclusion)) failed = newest;
                     if (ours.length) { steps[i].note = `GitHub Pages is building it · ${newest.status.replace('_', ' ')}`; progress(steps); }
                 }
-                if (failed) throw new Error(`the deploy failed — <a href="${esc(failed.html_url)}" target="_blank" rel="noopener">see the log</a>; your links are saved`);
-                if (!live) throw new Error(`still deploying — <a href="https://github.com/${REPO}/actions" target="_blank" rel="noopener">check Actions</a>; your links are saved`);
+                if (failed) throw htmlError(`the deploy failed — <a href="${esc(failed.html_url)}" target="_blank" rel="noopener">see the log</a>`);
+                if (!live) throw htmlError(`${lastErr ? "couldn't get the deploy status from GitHub" : 'still deploying'} — <a href="https://github.com/${REPO}/actions" target="_blank" rel="noopener">check Actions</a>`);
                 ok('live now (refresh /connect if it still shows the old version)');
                 $('pub-title').textContent = 'Links published';
                 $('pub-intro').textContent = 'nomadicmehul.dev/connect shows your changes.';
                 $('pub-view').hidden = false;
             } catch (e) {
-                steps[i].state = 'err'; steps[i].note = /<a /.test(e.message) ? e.message : esc(e.message); progress(steps);
-                $('pub-title').textContent = 'Something went wrong';
-                $('pub-intro').textContent = i < 1 ? 'Nothing was changed.' : '';
+                steps[i].state = 'err'; steps[i].note = e.html ? e.message : esc(e.message); progress(steps);
+                if (commitLink) {   // the commit is on main; only the deploy status is unknown or failed
+                    $('pub-title').textContent = 'Saved — check the deploy';
+                    $('pub-intro').innerHTML = `Your links are saved on GitHub (${commitLink}); only the deploy needs a look.`;
+                } else {
+                    $('pub-title').textContent = 'Something went wrong';
+                    $('pub-intro').textContent = 'Nothing was changed.';
+                }
             }
+            publishing = false;
             $('pub-done').disabled = false;
         }
         $('publish').addEventListener('click', publish);
+        // Esc can't close the dialog while publishing
+        $('publish-dialog').addEventListener('cancel', e => { if (publishing) e.preventDefault(); });
+        $('publish-dialog').addEventListener('close', () => { if (publishing) $('publish-dialog').showModal(); });   // closed anyway (repeated Esc)
         $('pub-done').addEventListener('click', () => $('publish-dialog').close());
-        window.addEventListener('beforeunload', e => { if ($('publish-dialog').open && $('pub-done').disabled) e.preventDefault(); });
+        window.addEventListener('beforeunload', e => { if (publishing) e.preventDefault(); });
 
         // without a token: copy the JSON, open GitHub's editor
         async function copyJson(msg) {
