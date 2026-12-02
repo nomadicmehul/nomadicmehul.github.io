@@ -3,12 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a0e17">
+    <meta name="robots" content="noindex">
     <title>404 — Command Not Found</title>
     <meta name="description" content="The page you're looking for doesn't exist.">
-    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         :root {
@@ -17,7 +20,7 @@
             --term-purple: #c084fc; --term-blue: #60a5fa;
             --bg-primary: #0a0e17; --bg-secondary: #0f1623; --bg-tertiary: #151d2e;
             --bg-card: #111827; --bg-elevated: #1e293b;
-            --text-primary: #e2e8f0; --text-secondary: #94a3b8; --text-muted: #64748b;
+            --text-primary: #e2e8f0; --text-secondary: #94a3b8; --text-muted: #8492a6;
             --border-default: #1e293b; --border-hover: #334155;
             --border-accent: rgba(74, 222, 128, 0.3);
             --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -65,7 +68,7 @@
         .nav-links a { font-size: 0.9rem; font-weight: 500; color: var(--text-secondary); transition: color 0.2s; font-family: var(--font-mono); }
         .nav-links a:hover { color: var(--term-green); }
         .mobile-toggle { display: none; background: none; border: 1px solid var(--border-default); color: var(--text-secondary); padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 1.1rem; }
-        .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 72px; left: 0; right: 0; background: var(--bg-secondary); padding: 24px; border-bottom: 1px solid var(--border-default); gap: 16px; z-index: 999; }
+        @media (max-width: 768px) { .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 72px; left: 0; right: 0; background: var(--bg-secondary); padding: 24px; border-bottom: 1px solid var(--border-default); gap: 16px; z-index: 999; } }
 
         .error-main {
             flex: 1; display: flex; align-items: center; justify-content: center;
@@ -145,6 +148,7 @@
                 transition-duration: 0.01ms !important;
             }
         }
+        *:focus-visible { outline: 2px solid var(--term-green); outline-offset: 2px; }
     </style>
 </head>
 <body>
@@ -154,17 +158,18 @@
     <nav class="nav" role="navigation" aria-label="Main navigation">
         <div class="container">
             <div class="nav-inner">
-                <a href="index.html" class="nav-logo" aria-label="Home">
+                <a href="/" class="nav-logo" aria-label="Mehul Patel, home">
                     <span class="prompt-user">root</span><span class="prompt-at">@</span><span class="prompt-host">mehul</span><span class="prompt-colon">:</span><span class="prompt-path">~</span><span class="prompt-hash">#</span><span class="cursor-block"></span>
                 </a>
-                <button class="mobile-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Toggle menu">
-                    <i class="fas fa-bars"></i>
+                <button class="mobile-toggle" onclick="this.setAttribute('aria-expanded', document.getElementById('nav-links').classList.toggle('open'))" aria-label="Toggle menu" aria-controls="nav-links" aria-expanded="false">
+                    <i class="fas fa-bars" aria-hidden="true"></i>
                 </button>
-                <div class="nav-links">
-                    <a href="index.html">Home</a>
-                    <a href="speaking.html">Speaking</a>
-                    <a href="projects.html">Projects</a>
-                    <a href="connect.html">Connect</a>
+                <div class="nav-links" id="nav-links">
+                    <a href="/">Home</a>
+                    <a href="/speaking.html">Speaking</a>
+                    <a href="/projects.html">Projects</a>
+                    <a href="/blog.html">Blog</a>
+                    <a href="/connect.html">Connect</a>
                 </div>
             </div>
         </div>
@@ -183,17 +188,18 @@
                 <span class="error-prompt">root@mehul:~# </span><span class="error-suggestion">Try navigating back to a known path...</span>
             </div>
             <div class="error-actions">
-                <a href="index.html" class="btn btn-primary"><i class="fas fa-home"></i> cd ~</a>
-                <a href="projects.html" class="btn btn-ghost"><i class="fas fa-code-branch"></i> ls projects/</a>
-                <a href="speaking.html" class="btn btn-ghost"><i class="fas fa-microphone-alt"></i> ls speaking/</a>
+                <a href="/" class="btn btn-primary"><i class="fas fa-home" aria-hidden="true"></i> cd ~</a>
+                <a href="/projects.html" class="btn btn-ghost"><i class="fas fa-code-branch" aria-hidden="true"></i> ls projects/</a>
+                <a href="/speaking.html" class="btn btn-ghost"><i class="fas fa-microphone-alt" aria-hidden="true"></i> ls speaking/</a>
             </div>
         </div>
     </main>
 
     <footer class="footer" role="contentinfo">
         <div class="container">
-            <p>&copy; 2026 Mehul Patel &mdash; <span style="color:var(--term-green)">chmod +x</span> life.sh &mdash; <a href="index.html">Back to Home</a> &mdash; <a href="https://buymeacoffee.com/nomadicmehul" target="_blank" rel="noopener noreferrer" style="color:var(--term-amber)">☕ Buy Me a Coffee</a></p>
+            <p>&copy; <span class="copy-year">2026</span> Mehul Patel &mdash; <span style="color:var(--term-green)">chmod +x</span> life.sh &mdash; <a href="/">Back to Home</a> &mdash; <a href="https://buymeacoffee.com/nomadicmehul" target="_blank" rel="noopener noreferrer" style="color:var(--term-amber)">☕ Buy Me a Coffee</a></p>
         </div>
     </footer>
+    <script>document.querySelectorAll('.copy-year').forEach(el => el.textContent = new Date().getFullYear());</script>
 </body>
 </html>

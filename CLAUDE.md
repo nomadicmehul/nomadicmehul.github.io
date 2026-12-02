@@ -47,6 +47,7 @@ Personal portfolio website for Mehul Patel — a static HTML/CSS/JS site deploye
 │   ├── favicon.svg         # SVG favicon (terminal prompt)
 │   ├── events/             # Event files, one folder per event: <year>/<date>-<title-slug>/ (managed by event_files.py)
 │   ├── og-image.png        # Link-preview image (generated — see below)
+│   ├── apple-touch-icon.png # 180×180 home-screen icon (the favicon on the dark background)
 │   └── Mehul_Patel_Resume.pdf
 │
 └── .github/

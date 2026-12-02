@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a0e17">
     <title>Mehul Patel — DevOps & Cloud Expert | Docker Captain | GDE</title>
     <meta name="description" content="Mehul Patel - DevOps & Cloud Expert, Docker Captain, Google Developer Expert, AWS Community Builder. 500+ sessions across 25+ countries. Open-source advocate and tech speaker.">
     <meta name="keywords" content="Mehul Patel, DevOps, Cloud, Docker Captain, Google Developer Expert, AWS Community Builder, Kubernetes, Terraform, CloudCaptain">
@@ -12,7 +13,9 @@
     <meta property="og:title" content="Mehul Patel — DevOps & Cloud Expert">
     <meta property="og:description" content="Docker Captain | GDE | AWS Community Builder | 500+ Sessions across 25+ Countries">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://nomadicmehul.dev">
+    <meta property="og:url" content="https://nomadicmehul.dev/">
+    <meta property="og:site_name" content="Mehul Patel">
+    <meta property="og:locale" content="en_US">
     <meta property="og:image" content="https://nomadicmehul.dev/assets/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -81,11 +84,12 @@
     }
     </script>
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 
     <!-- Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -114,7 +118,7 @@
             /* Text */
             --text-primary: #e2e8f0;
             --text-secondary: #94a3b8;
-            --text-muted: #64748b;
+            --text-muted: #8492a6;
             --text-accent: #4ade80;
 
             /* Borders */
@@ -391,7 +395,7 @@
             box-shadow: var(--shadow-lg);
         }
 
-        .mobile-menu.open { display: block; }
+        @media (max-width: 768px) { .mobile-menu.open { display: block; } }
 
         .mobile-menu a {
             display: block;
@@ -474,6 +478,16 @@
             color: var(--text-primary);
             margin-bottom: 20px;
         }
+        .hero h1 .hero-name {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 1.1rem;
+            font-weight: 500;
+            line-height: 1.4;
+            color: var(--term-cyan);
+            margin-bottom: 12px;
+        }
+        .hero h1 .hero-name::before { content: '> '; color: var(--term-green); }
 
         .hero h1 .highlight {
             background: linear-gradient(135deg, var(--term-green), var(--term-cyan));
@@ -898,7 +912,7 @@
         .about-card-icon.purple { background: rgba(192, 132, 252, 0.15); color: var(--term-purple); }
         .about-card-icon.orange { background: rgba(251, 191, 36, 0.15); color: var(--term-amber); }
 
-        .about-card h4 {
+        .about-card h3 {
             font-size: 1rem;
             font-weight: 700;
             color: var(--text-primary);
@@ -1051,7 +1065,7 @@
             border: 1px solid var(--border-default);
         }
 
-        .recognition-card h4 {
+        .recognition-card h3 {
             font-size: 1rem;
             font-weight: 700;
             color: var(--text-primary);
@@ -1190,7 +1204,7 @@
             .next-up-bar { padding: 12px 16px; }
         }
 
-        .event-card h4 {
+        .event-card h3 {
             font-size: 1.05rem;
             font-weight: 700;
             color: var(--text-primary);
@@ -1324,7 +1338,7 @@
             margin-bottom: 16px;
         }
 
-        .project-card h4 {
+        .project-card h3 {
             font-size: 1.1rem;
             font-weight: 700;
             color: var(--text-primary);
@@ -1420,12 +1434,12 @@
             font-size: 0.78rem; color: var(--text-muted); font-family: var(--font-mono);
         }
         .blog-preview-date { color: var(--term-amber); }
-        .blog-preview-body h4 {
+        .blog-preview-body h3 {
             font-size: 1rem; font-weight: 700; color: var(--text-primary);
             margin-bottom: 8px; line-height: 1.4;
             display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
         }
-        .blog-preview-card:hover h4 { color: var(--term-green); }
+        .blog-preview-card:hover h3 { color: var(--term-green); }
         .blog-preview-excerpt {
             font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;
             margin-bottom: 14px; flex: 1;
@@ -1486,9 +1500,16 @@
             animation: scrollTestimonials 40s linear infinite;
             width: max-content;
         }
-        .testimonial-track:hover {
+        .testimonial-track:hover,
+        .testimonial-track:focus-within {
             animation-play-state: paused;
         }
+
+        .load-failed {
+            grid-column: 1 / -1; text-align: center; padding: 40px 16px;
+            color: var(--text-muted); font-family: var(--font-mono); font-size: 0.9rem;
+        }
+        .load-failed a { color: var(--term-green); }
 
         @keyframes scrollTestimonials {
             0% { transform: translateX(0); }
@@ -1654,6 +1675,7 @@
 
         .social-links {
             display: flex;
+            flex-wrap: wrap;
             gap: 16px;
             justify-content: center;
             position: relative;
@@ -1672,6 +1694,11 @@
             font-size: 1.2rem;
             color: var(--text-secondary);
             transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        @media (max-width: 480px) {
+            .social-links { gap: 10px; }
+            .social-link { width: 44px; height: 44px; }
         }
 
         .social-link:hover {
@@ -1886,7 +1913,7 @@
             .skill-tags { grid-column: 1 / -1; margin-top: 14px; }
             .recognition-card { display: grid; grid-template-columns: 48px 1fr; column-gap: 16px; align-items: center; text-align: left; padding: 18px 20px; }
             .recognition-icon { grid-row: span 2; width: 48px; height: 48px; margin: 0; font-size: 1.3rem; }
-            .recognition-card h4 { margin-bottom: 2px; }
+            .recognition-card h3 { margin-bottom: 2px; }
             .speaking-events > .event-card:nth-child(n+4) { display: none; }   /* 3 latest; "View All" is right below */
             .resource-link { padding: 7px 12px; }
         }
@@ -1923,6 +1950,9 @@
             .ticker-inner { animation: none; }
             .photo-badge { animation: none; }
             .hero-terminal .term-line { opacity: 1; animation: none; }
+            .testimonial-track { animation: none; width: auto; }
+            .testimonial-slider-wrapper { overflow-x: auto; }
+            .testimonial-slider-wrapper::before, .testimonial-slider-wrapper::after { display: none; }
         }
 
         /* Accessibility */
@@ -1950,7 +1980,7 @@
     <nav class="nav" id="nav" role="navigation" aria-label="Main navigation">
         <div class="container">
             <div class="nav-inner">
-                <a href="#" class="nav-logo">
+                <a href="./" class="nav-logo" aria-label="Mehul Patel, home">
                     <span class="prompt-user">root</span><span class="prompt-at">@</span><span class="prompt-host">mehul</span><span class="prompt-colon">:</span><span class="prompt-path">~</span><span class="prompt-hash">#</span><span class="cursor-block"></span>
                 </a>
                 <div class="nav-links">
@@ -1959,13 +1989,13 @@
                     <a href="#speaking">Speaking</a>
                     <a href="#projects">Projects</a>
                     <a href="blog.html">Blog</a>
-                    <a href="connect.html" class="nav-cta nav-cta-connect" title="All my links"><i class="fas fa-link"></i><span class="cta-label"> Connect</span></a>
-                    <a href="https://github.com/nomadicmehul" target="_blank" class="nav-cta" title="GitHub"><i class="fab fa-github"></i><span class="cta-label"> GitHub</span></a>
-                    <a href="https://topmate.io/nomadicmehul" target="_blank" class="nav-cta nav-cta-book" title="Book a session"><i class="fas fa-calendar-check"></i><span class="cta-label"> Book Session</span></a>
+                    <a href="connect.html" class="nav-cta nav-cta-connect" title="All my links"><i class="fas fa-link" aria-hidden="true"></i><span class="cta-label"> Connect</span></a>
+                    <a href="https://github.com/nomadicmehul" target="_blank" rel="noopener" class="nav-cta" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i><span class="cta-label"> GitHub</span></a>
+                    <a href="https://topmate.io/nomadicmehul" target="_blank" rel="noopener" class="nav-cta nav-cta-book" title="Book a session"><i class="fas fa-calendar-check" aria-hidden="true"></i><span class="cta-label"> Book Session</span></a>
                 </div>
-                <a href="connect.html" class="mobile-connect" aria-label="Connect: all my links"><i class="fas fa-link"></i><span>Connect</span></a>
-                <button class="mobile-toggle" onclick="toggleMenu()" aria-label="Toggle menu">
-                    <i class="fas fa-bars" id="menu-icon"></i>
+                <a href="connect.html" class="mobile-connect" aria-label="Connect: all my links"><i class="fas fa-link" aria-hidden="true"></i><span>Connect</span></a>
+                <button class="mobile-toggle" id="menu-toggle" onclick="toggleMenu()" aria-label="Toggle menu" aria-controls="mobile-menu" aria-expanded="false">
+                    <i class="fas fa-bars" aria-hidden="true" id="menu-icon"></i>
                 </button>
             </div>
         </div>
@@ -1975,9 +2005,9 @@
             <a href="#speaking" onclick="toggleMenu()">Speaking</a>
             <a href="#projects" onclick="toggleMenu()">Projects</a>
             <a href="blog.html" onclick="toggleMenu()">Blog</a>
-            <a href="connect.html" class="mobile-menu-connect" onclick="toggleMenu()"><i class="fas fa-link"></i> Connect</a>
-            <a href="https://github.com/nomadicmehul" target="_blank" onclick="toggleMenu()">GitHub</a>
-            <a href="https://topmate.io/nomadicmehul" target="_blank" onclick="toggleMenu()">Book Session</a>
+            <a href="connect.html" class="mobile-menu-connect" onclick="toggleMenu()"><i class="fas fa-link" aria-hidden="true"></i> Connect</a>
+            <a href="https://github.com/nomadicmehul" target="_blank" rel="noopener" onclick="toggleMenu()">GitHub</a>
+            <a href="https://topmate.io/nomadicmehul" target="_blank" rel="noopener" onclick="toggleMenu()">Book Session</a>
         </div>
     </nav>
 
@@ -1988,11 +2018,12 @@
             <div class="hero-grid">
                 <div class="hero-content">
                     <div class="hero-badge">
-                        <i class="fas fa-circle" style="font-size:8px;color:#22c55e"></i>
+                        <i class="fas fa-circle" aria-hidden="true" style="font-size:8px;color:#22c55e"></i>
                         Available for speaking engagements
                     </div>
                     <h1>
-                        DevOps &<br>
+                        <span class="hero-name">Mehul Patel</span>
+                        DevOps &amp;<br>
                         <span class="highlight">Cloud Expert</span>
                     </h1>
                     <div class="hero-terminal">
@@ -2024,30 +2055,30 @@
                     </div>
                     <div class="hero-actions">
                         <a href="#speaking" class="btn btn-primary">
-                            <i class="fas fa-microphone-alt"></i> Speaking
+                            <i class="fas fa-microphone-alt" aria-hidden="true"></i> Speaking
                         </a>
                         <a href="#projects" class="btn btn-outline">
-                            <i class="fas fa-code-branch"></i> Projects
+                            <i class="fas fa-code-branch" aria-hidden="true"></i> Projects
                         </a>
-                        <a href="assets/Mehul_Patel_Resume.pdf" target="_blank" class="btn btn-outline">
-                            <i class="fas fa-file-pdf"></i> Resume
+                        <a href="assets/Mehul_Patel_Resume.pdf" target="_blank" rel="noopener" class="btn btn-outline">
+                            <i class="fas fa-file-pdf" aria-hidden="true"></i> Resume
                         </a>
                     </div>
                 </div>
                 <div class="hero-photo">
                     <div class="photo-wrapper">
-                        <img src="assets/img/profile.jpg" alt="Mehul Patel - DevOps & Cloud Expert" loading="eager">
+                        <img src="assets/img/profile.jpg" alt="Mehul Patel" width="400" height="400" fetchpriority="high">
                         <div class="photo-badge badge-docker">
-                            <i class="fab fa-docker"></i> Docker Captain
+                            <i class="fab fa-docker" aria-hidden="true"></i> Docker Captain
                         </div>
                         <div class="photo-badge badge-aws">
-                            <i class="fab fa-aws"></i> AWS Community Builder
+                            <i class="fab fa-aws" aria-hidden="true"></i> AWS Community Builder
                         </div>
                         <div class="photo-badge badge-claude">
-                            <i class="fas fa-asterisk"></i> Claude Ambassador
+                            <i class="fas fa-asterisk" aria-hidden="true"></i> Claude Ambassador
                         </div>
                         <div class="photo-badge badge-gde">
-                            <i class="fab fa-google"></i> Google Developer Expert
+                            <i class="fab fa-google" aria-hidden="true"></i> Google Developer Expert
                         </div>
                     </div>
                 </div>
@@ -2058,38 +2089,38 @@
     <!-- Recognition Ticker -->
     <div class="ticker">
         <div class="ticker-inner">
-            <span class="ticker-item"><i class="fab fa-docker"></i> Docker Captain</span>
+            <span class="ticker-item"><i class="fab fa-docker" aria-hidden="true"></i> Docker Captain</span>
             <span class="ticker-dot"></span>
-            <span class="ticker-item"><i class="fab fa-google"></i> Google Developer Expert</span>
+            <span class="ticker-item"><i class="fab fa-google" aria-hidden="true"></i> Google Developer Expert</span>
             <span class="ticker-dot"></span>
-            <span class="ticker-item"><i class="fab fa-aws"></i> AWS Community Builder</span>
+            <span class="ticker-item"><i class="fab fa-aws" aria-hidden="true"></i> AWS Community Builder</span>
             <span class="ticker-dot"></span>
             <span class="ticker-item"><svg class="brand-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.98 7.448L19.62 0H4.347L2.02 7.448c-1.352 4.312.03 9.206 3.815 12.015L12.007 24l6.157-4.552c3.755-2.81 5.182-7.688 3.815-12.015l-6.16 4.58 2.343 7.45-6.157-4.597-6.158 4.58 2.358-7.433-6.188-4.55 7.63-.045L12.008 0l2.356 7.404 7.615.044z"/></svg> Ex-Auth0 Ambassador</span>
             <span class="ticker-dot"></span>
-            <span class="ticker-item"><i class="fas fa-asterisk"></i> Claude Ambassador</span>
+            <span class="ticker-item"><i class="fas fa-asterisk" aria-hidden="true"></i> Claude Ambassador</span>
             <span class="ticker-dot"></span>
             <span class="ticker-item"><svg class="brand-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0v24h24V0zm10.13 6.706c1.481 0 2.858.706 3.352 2.224.565-1.377 1.73-2.224 3.353-2.224 1.87 0 3.565 1.13 3.565 3.564v4.765h1.412v2.26h-4.341v-5.86c0-1.8-.6-2.47-1.765-2.47-1.412 0-1.976 1.024-1.976 2.435V15h1.376v2.259h-4.341v-5.824c0-1.8-.6-2.47-1.765-2.47-1.412 0-1.976 1.024-1.976 2.435V15H9v2.259H2.647V15h1.377V9.176H2.647V6.918H6.99V8.47c.635-1.095 1.693-1.765 3.14-1.765z"/></svg> Ex-Mozilla Reps Council</span>
             <span class="ticker-dot"></span>
-            <span class="ticker-item"><i class="fas fa-cloud"></i> CloudCaptain Founder</span>
+            <span class="ticker-item"><i class="fas fa-cloud" aria-hidden="true"></i> CloudCaptain Founder</span>
             <span class="ticker-dot"></span>
-            <span class="ticker-item"><i class="fas fa-users"></i> CNCF Gandhinagar Organizer</span>
+            <span class="ticker-item"><i class="fas fa-users" aria-hidden="true"></i> CNCF Gandhinagar Organizer</span>
             <span class="ticker-dot"></span>
             <!-- Duplicate for seamless loop -->
-            <span class="ticker-item"><i class="fab fa-docker"></i> Docker Captain</span>
+            <span class="ticker-item"><i class="fab fa-docker" aria-hidden="true"></i> Docker Captain</span>
             <span class="ticker-dot"></span>
-            <span class="ticker-item"><i class="fab fa-google"></i> Google Developer Expert</span>
+            <span class="ticker-item"><i class="fab fa-google" aria-hidden="true"></i> Google Developer Expert</span>
             <span class="ticker-dot"></span>
-            <span class="ticker-item"><i class="fab fa-aws"></i> AWS Community Builder</span>
+            <span class="ticker-item"><i class="fab fa-aws" aria-hidden="true"></i> AWS Community Builder</span>
             <span class="ticker-dot"></span>
             <span class="ticker-item"><svg class="brand-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.98 7.448L19.62 0H4.347L2.02 7.448c-1.352 4.312.03 9.206 3.815 12.015L12.007 24l6.157-4.552c3.755-2.81 5.182-7.688 3.815-12.015l-6.16 4.58 2.343 7.45-6.157-4.597-6.158 4.58 2.358-7.433-6.188-4.55 7.63-.045L12.008 0l2.356 7.404 7.615.044z"/></svg> Ex-Auth0 Ambassador</span>
             <span class="ticker-dot"></span>
-            <span class="ticker-item"><i class="fas fa-asterisk"></i> Claude Ambassador</span>
+            <span class="ticker-item"><i class="fas fa-asterisk" aria-hidden="true"></i> Claude Ambassador</span>
             <span class="ticker-dot"></span>
             <span class="ticker-item"><svg class="brand-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0v24h24V0zm10.13 6.706c1.481 0 2.858.706 3.352 2.224.565-1.377 1.73-2.224 3.353-2.224 1.87 0 3.565 1.13 3.565 3.564v4.765h1.412v2.26h-4.341v-5.86c0-1.8-.6-2.47-1.765-2.47-1.412 0-1.976 1.024-1.976 2.435V15h1.376v2.259h-4.341v-5.824c0-1.8-.6-2.47-1.765-2.47-1.412 0-1.976 1.024-1.976 2.435V15H9v2.259H2.647V15h1.377V9.176H2.647V6.918H6.99V8.47c.635-1.095 1.693-1.765 3.14-1.765z"/></svg> Ex-Mozilla Reps Council</span>
             <span class="ticker-dot"></span>
-            <span class="ticker-item"><i class="fas fa-cloud"></i> CloudCaptain Founder</span>
+            <span class="ticker-item"><i class="fas fa-cloud" aria-hidden="true"></i> CloudCaptain Founder</span>
             <span class="ticker-dot"></span>
-            <span class="ticker-item"><i class="fas fa-users"></i> CNCF Gandhinagar Organizer</span>
+            <span class="ticker-item"><i class="fas fa-users" aria-hidden="true"></i> CNCF Gandhinagar Organizer</span>
         </div>
     </div>
 
@@ -2097,7 +2128,7 @@
     <section class="section section-alt" id="about">
         <div class="container">
             <div class="section-header">
-                <div class="section-label"><i class="fas fa-user"></i> About Me</div>
+                <div class="section-label"><i class="fas fa-user" aria-hidden="true"></i> About Me</div>
                 <h2 class="section-title">Building the Future of Cloud Technology</h2>
                 <p class="section-desc">A passionate tech enthusiast from Berlin, Germany, with a Master's in Computer Science and a mission to democratize DevOps knowledge.</p>
             </div>
@@ -2116,29 +2147,29 @@
                 <div class="about-cards animate-on-scroll">
                     <div class="about-card">
                         <div class="about-card-header">
-                            <div class="about-card-icon blue"><i class="fas fa-rocket"></i></div>
-                            <h4>Current Focus</h4>
+                            <div class="about-card-icon blue"><i class="fas fa-rocket" aria-hidden="true"></i></div>
+                            <h3>Current Focus</h3>
                         </div>
                         <p>Self-healing infrastructure with GKE, AI-powered DevOps automation, Docker Sandboxes for AI agents, and MCP integration with cloud operations.</p>
                     </div>
                     <div class="about-card">
                         <div class="about-card-header">
-                            <div class="about-card-icon green"><i class="fas fa-chalkboard-teacher"></i></div>
-                            <h4>Mentorship Impact</h4>
+                            <div class="about-card-icon green"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i></div>
+                            <h3>Mentorship Impact</h3>
                         </div>
                         <p>305+ professionals mentored with a 4.9/5 rating. Specializing in career guidance, mock interviews, and cloud architecture reviews for DevOps professionals.</p>
                     </div>
                     <div class="about-card">
                         <div class="about-card-header">
-                            <div class="about-card-icon purple"><i class="fas fa-heart"></i></div>
-                            <h4>Community Building</h4>
+                            <div class="about-card-icon purple"><i class="fas fa-heart" aria-hidden="true"></i></div>
+                            <h3>Community Building</h3>
                         </div>
                         <p>Founder of <a href="https://cloudcaptain.io/" target="_blank" rel="noopener">CloudCaptain</a>, OSW, and OSCF. Organizer at CNCF, HashiCorp, and GDG Cloud communities. Passionate about open-source and knowledge sharing.</p>
                     </div>
                     <div class="about-card">
                         <div class="about-card-header">
-                            <div class="about-card-icon orange"><i class="fas fa-language"></i></div>
-                            <h4>Languages & Location</h4>
+                            <div class="about-card-icon orange"><i class="fas fa-language" aria-hidden="true"></i></div>
+                            <h3>Languages & Location</h3>
                         </div>
                         <p>Based in Berlin, Germany. Fluent in English, Hindi, and Gujarati. Available for sessions across all time zones via Google Meet or Zoom.</p>
                     </div>
@@ -2151,13 +2182,13 @@
     <section class="section" id="skills">
         <div class="container">
             <div class="section-header">
-                <div class="section-label"><i class="fas fa-code"></i> Technical Expertise</div>
+                <div class="section-label"><i class="fas fa-code" aria-hidden="true"></i> Technical Expertise</div>
                 <h2 class="section-title">Skills & Technologies</h2>
                 <p class="section-desc">Deep expertise across the full cloud-native stack, from infrastructure to production deployment.</p>
             </div>
             <div class="skills-grid">
                 <div class="skill-card animate-on-scroll">
-                    <div class="skill-icon"><i class="fas fa-cloud"></i></div>
+                    <div class="skill-icon"><i class="fas fa-cloud" aria-hidden="true"></i></div>
                     <h3>Cloud Platforms</h3>
                     <div class="skill-tags">
                         <span class="skill-tag">AWS</span>
@@ -2170,7 +2201,7 @@
                     </div>
                 </div>
                 <div class="skill-card animate-on-scroll">
-                    <div class="skill-icon"><i class="fab fa-docker"></i></div>
+                    <div class="skill-icon"><i class="fab fa-docker" aria-hidden="true"></i></div>
                     <h3>Containers & Orchestration</h3>
                     <div class="skill-tags">
                         <span class="skill-tag">Docker</span>
@@ -2182,7 +2213,7 @@
                     </div>
                 </div>
                 <div class="skill-card animate-on-scroll">
-                    <div class="skill-icon"><i class="fas fa-cogs"></i></div>
+                    <div class="skill-icon"><i class="fas fa-cogs" aria-hidden="true"></i></div>
                     <h3>Infrastructure as Code</h3>
                     <div class="skill-tags">
                         <span class="skill-tag">Terraform</span>
@@ -2193,7 +2224,7 @@
                     </div>
                 </div>
                 <div class="skill-card animate-on-scroll">
-                    <div class="skill-icon"><i class="fas fa-sync-alt"></i></div>
+                    <div class="skill-icon"><i class="fas fa-sync-alt" aria-hidden="true"></i></div>
                     <h3>CI/CD & DevOps</h3>
                     <div class="skill-tags">
                         <span class="skill-tag">Jenkins</span>
@@ -2204,7 +2235,7 @@
                     </div>
                 </div>
                 <div class="skill-card animate-on-scroll">
-                    <div class="skill-icon"><i class="fas fa-chart-line"></i></div>
+                    <div class="skill-icon"><i class="fas fa-chart-line" aria-hidden="true"></i></div>
                     <h3>Monitoring & Observability</h3>
                     <div class="skill-tags">
                         <span class="skill-tag">Prometheus</span>
@@ -2215,7 +2246,7 @@
                     </div>
                 </div>
                 <div class="skill-card animate-on-scroll">
-                    <div class="skill-icon"><i class="fas fa-brain"></i></div>
+                    <div class="skill-icon"><i class="fas fa-brain" aria-hidden="true"></i></div>
                     <h3>AI/ML Ops</h3>
                     <div class="skill-tags">
                         <span class="skill-tag">Vertex AI</span>
@@ -2233,41 +2264,41 @@
     <section class="section section-alt" id="recognition">
         <div class="container">
             <div class="section-header">
-                <div class="section-label"><i class="fas fa-award"></i> Industry Recognition</div>
+                <div class="section-label"><i class="fas fa-award" aria-hidden="true"></i> Industry Recognition</div>
                 <h2 class="section-title">Awards & Community Roles</h2>
                 <p class="section-desc">Honored to serve as an industry leader and community advocate across major technology platforms.</p>
             </div>
             <div class="recognition-grid">
                 <div class="recognition-card animate-on-scroll">
-                    <div class="recognition-icon"><i class="fab fa-docker" style="color:#2496ed"></i></div>
-                    <h4>Docker Captain</h4>
+                    <div class="recognition-icon"><i class="fab fa-docker" aria-hidden="true" style="color:#2496ed"></i></div>
+                    <h3>Docker Captain</h3>
                     <p>Official Docker community leader, recognized for expertise and contributions to container technologies.</p>
                 </div>
                 <div class="recognition-card animate-on-scroll">
-                    <div class="recognition-icon"><i class="fab fa-google" style="color:#4285f4"></i></div>
-                    <h4>Google Developer Expert</h4>
+                    <div class="recognition-icon"><i class="fab fa-google" aria-hidden="true" style="color:#4285f4"></i></div>
+                    <h3>Google Developer Expert</h3>
                     <p>GDE for Google Cloud Platform, recognized for deep technical knowledge and community impact.</p>
                 </div>
                 <div class="recognition-card animate-on-scroll">
-                    <div class="recognition-icon"><i class="fab fa-aws" style="color:#ff9900"></i></div>
-                    <h4>AWS Community Builder</h4>
+                    <div class="recognition-icon"><i class="fab fa-aws" aria-hidden="true" style="color:#ff9900"></i></div>
+                    <h3>AWS Community Builder</h3>
                     <p>Selected for the AWS Community Builders program in Cloud Architecture and DevOps.</p>
                 </div>
                 <div class="recognition-card animate-on-scroll">
-                    <div class="recognition-icon"><i class="fas fa-asterisk" style="color:#d97757"></i></div>
-                    <h4>Claude Ambassador</h4>
+                    <div class="recognition-icon"><i class="fas fa-asterisk" aria-hidden="true" style="color:#d97757"></i></div>
+                    <h3>Claude Ambassador</h3>
                     <p>Anthropic Claude Ambassador, helping developers and communities build with Claude and Claude Code.</p>
                 </div>
                 <div class="recognition-card former animate-on-scroll">
                     <span class="former-tag" title="Former role">Ex</span>
                     <div class="recognition-icon" style="color:#eb5424"><svg class="brand-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.98 7.448L19.62 0H4.347L2.02 7.448c-1.352 4.312.03 9.206 3.815 12.015L12.007 24l6.157-4.552c3.755-2.81 5.182-7.688 3.815-12.015l-6.16 4.58 2.343 7.45-6.157-4.597-6.158 4.58 2.358-7.433-6.188-4.55 7.63-.045L12.008 0l2.356 7.404 7.615.044z"/></svg></div>
-                    <h4>Auth0 Ambassador</h4>
+                    <h3>Auth0 Ambassador</h3>
                     <p>Auth0 by Okta Ambassador, promoted identity and security best practices in the developer community.</p>
                 </div>
                 <div class="recognition-card former animate-on-scroll">
                     <span class="former-tag" title="Former role">Ex</span>
                     <div class="recognition-icon" style="color:var(--text-primary)"><svg class="brand-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0v24h24V0zm10.13 6.706c1.481 0 2.858.706 3.352 2.224.565-1.377 1.73-2.224 3.353-2.224 1.87 0 3.565 1.13 3.565 3.564v4.765h1.412v2.26h-4.341v-5.86c0-1.8-.6-2.47-1.765-2.47-1.412 0-1.976 1.024-1.976 2.435V15h1.376v2.259h-4.341v-5.824c0-1.8-.6-2.47-1.765-2.47-1.412 0-1.976 1.024-1.976 2.435V15H9v2.259H2.647V15h1.377V9.176H2.647V6.918H6.99V8.47c.635-1.095 1.693-1.765 3.14-1.765z"/></svg></div>
-                    <h4>Mozilla Reps Council</h4>
+                    <h3>Mozilla Reps Council</h3>
                     <p>Served on the Mozilla Reps Council, helping lead Mozilla's global volunteer Reps community.</p>
                 </div>
             </div>
@@ -2278,7 +2309,7 @@
     <section class="section" id="speaking">
         <div class="container">
             <div class="section-header">
-                <div class="section-label"><i class="fas fa-microphone-alt"></i> Speaking</div>
+                <div class="section-label"><i class="fas fa-microphone-alt" aria-hidden="true"></i> Speaking</div>
                 <h2 class="section-title">Conference Talks & Workshops</h2>
                 <p class="section-desc">Delivering technical sessions at premier conferences worldwide since 2016, spanning 25+ countries.</p>
             </div>
@@ -2311,7 +2342,7 @@
             <!-- View All CTA -->
             <div style="text-align:center;margin-top:48px" class="animate-on-scroll">
                 <a href="speaking.html" class="btn btn-primary">
-                    <i class="fas fa-calendar-alt"></i> View All Speaking Engagements
+                    <i class="fas fa-calendar-alt" aria-hidden="true"></i> View All Speaking Engagements
                 </a>
             </div>
         </div>
@@ -2321,7 +2352,7 @@
     <section class="section section-alt" id="projects">
         <div class="container">
             <div class="section-header">
-                <div class="section-label"><i class="fas fa-code-branch"></i> Open Source</div>
+                <div class="section-label"><i class="fas fa-code-branch" aria-hidden="true"></i> Open Source</div>
                 <h2 class="section-title">Featured Projects</h2>
                 <p class="section-desc">Open-source tools and frameworks for the cloud-native and AI community.</p>
             </div>
@@ -2330,7 +2361,7 @@
             </div>
             <div style="text-align:center;margin-top:48px" class="animate-on-scroll">
                 <a href="projects.html" class="btn btn-primary">
-                    <i class="fas fa-code-branch"></i> View All Projects
+                    <i class="fas fa-code-branch" aria-hidden="true"></i> View All Projects
                 </a>
             </div>
         </div>
@@ -2340,7 +2371,7 @@
     <section class="section" id="blog">
         <div class="container">
             <div class="section-header">
-                <div class="section-label"><i class="fab fa-medium"></i> Blog</div>
+                <div class="section-label"><i class="fab fa-medium" aria-hidden="true"></i> Blog</div>
                 <h2 class="section-title">Latest Articles</h2>
                 <p class="section-desc">Technical deep-dives on DevOps, cloud-native, containers, and the open-source ecosystem — published on Medium.</p>
             </div>
@@ -2352,7 +2383,7 @@
             </div>
             <div style="text-align:center;margin-top:48px" class="animate-on-scroll">
                 <a href="blog.html" class="btn btn-primary">
-                    <i class="fab fa-medium"></i> View All Articles
+                    <i class="fab fa-medium" aria-hidden="true"></i> View All Articles
                 </a>
             </div>
         </div>
@@ -2362,7 +2393,7 @@
     <section class="section" id="testimonials">
         <div class="container">
             <div class="section-header">
-                <div class="section-label"><i class="fas fa-quote-right"></i> Testimonials</div>
+                <div class="section-label"><i class="fas fa-quote-right" aria-hidden="true"></i> Testimonials</div>
                 <h2 class="section-title">What People Say</h2>
                 <p class="section-desc">Feedback from attendees at conferences, workshops, and community sessions worldwide.</p>
             </div>
@@ -2381,30 +2412,30 @@
             <p>Interested in collaboration, speaking opportunities, or just want to say hi? I'm always open to connecting with fellow developers and technologists.</p>
             <div class="cta-buttons">
                 <a href="mailto:hello@nomadicmehul.dev" class="btn btn-white">
-                    <i class="fas fa-envelope"></i> Email Me
+                    <i class="fas fa-envelope" aria-hidden="true"></i> Email Me
                 </a>
                 <a href="connect.html" class="btn btn-ghost">
-                    <i class="fas fa-link"></i> All Links
+                    <i class="fas fa-link" aria-hidden="true"></i> All Links
                 </a>
             </div>
             <div class="social-links">
-                <a href="https://github.com/nomadicmehul" target="_blank" class="social-link social-github" aria-label="GitHub">
-                    <i class="fab fa-github"></i>
+                <a href="https://github.com/nomadicmehul" target="_blank" rel="noopener" class="social-link social-github" aria-label="GitHub">
+                    <i class="fab fa-github" aria-hidden="true"></i>
                 </a>
-                <a href="https://www.linkedin.com/in/nomadicmehul/" target="_blank" class="social-link social-linkedin" aria-label="LinkedIn">
-                    <i class="fab fa-linkedin-in"></i>
+                <a href="https://www.linkedin.com/in/nomadicmehul/" target="_blank" rel="noopener" class="social-link social-linkedin" aria-label="LinkedIn">
+                    <i class="fab fa-linkedin-in" aria-hidden="true"></i>
                 </a>
-                <a href="https://twitter.com/nomadicmehul" target="_blank" class="social-link social-twitter" aria-label="X (Twitter)">
-                    <i class="fab fa-x-twitter"></i>
+                <a href="https://twitter.com/nomadicmehul" target="_blank" rel="noopener" class="social-link social-twitter" aria-label="X (Twitter)">
+                    <i class="fab fa-x-twitter" aria-hidden="true"></i>
                 </a>
-                <a href="https://www.youtube.com/@nomadicmehul" target="_blank" class="social-link social-youtube" aria-label="YouTube">
-                    <i class="fab fa-youtube"></i>
+                <a href="https://www.youtube.com/@nomadicmehul" target="_blank" rel="noopener" class="social-link social-youtube" aria-label="YouTube">
+                    <i class="fab fa-youtube" aria-hidden="true"></i>
                 </a>
-                <a href="https://www.instagram.com/nomadicmehul/" target="_blank" class="social-link social-instagram" aria-label="Instagram">
-                    <i class="fab fa-instagram"></i>
+                <a href="https://www.instagram.com/nomadicmehul/" target="_blank" rel="noopener" class="social-link social-instagram" aria-label="Instagram">
+                    <i class="fab fa-instagram" aria-hidden="true"></i>
                 </a>
-                <a href="https://medium.com/@nomadicmehul" target="_blank" class="social-link social-medium" aria-label="Medium">
-                    <i class="fab fa-medium-m"></i>
+                <a href="https://medium.com/@nomadicmehul" target="_blank" rel="noopener" class="social-link social-medium" aria-label="Medium">
+                    <i class="fab fa-medium-m" aria-hidden="true"></i>
                 </a>
             </div>
         </div>
@@ -2413,7 +2444,7 @@
     </main>
 
     <!-- Buy Me a Coffee — Terminal Style -->
-    <section class="coffee-terminal" aria-label="Support this project">
+    <section class="coffee-terminal" aria-label="Support my work">
         <div class="container">
             <div class="coffee-box">
                 <div class="coffee-prompt">
@@ -2422,7 +2453,7 @@
                 </div>
                 <div class="coffee-output">
                     <p style="color:var(--term-green);margin-bottom:4px">☕ Brewing open-source goodness...</p>
-                    <p style="color:var(--text-secondary)">If this theme saved you time or you just love the terminal vibes — fuel the next feature with a coffee.</p>
+                    <p style="color:var(--text-secondary)">If a talk, repo or article of mine helped you, fuel the next one with a coffee.</p>
                 </div>
                 <a href="https://buymeacoffee.com/nomadicmehul" target="_blank" rel="noopener noreferrer" class="coffee-btn">
                     <span class="coffee-btn-icon">☕</span>
@@ -2439,7 +2470,7 @@
             <div class="footer-prompt">
                 <span class="fp-user">mehul</span><span class="fp-at">@</span><span class="fp-host">berlin</span>:<span class="fp-path">~/portfolio</span>$ <span class="fp-cmd">uptime</span>
             </div>
-            <p>&copy; 2026 Mehul Patel &mdash; Built with passion from Berlin, Germany &mdash; <a href="https://github.com/nomadicmehul" target="_blank">nomadicmehul</a></p>
+            <p>&copy; <span class="copy-year">2026</span> Mehul Patel &mdash; Built with passion from Berlin, Germany &mdash; <a href="https://github.com/nomadicmehul" target="_blank" rel="noopener">nomadicmehul</a></p>
         </div>
     </footer>
 
@@ -2448,6 +2479,20 @@
         // an article quoting HTML code would otherwise become live HTML); links must be web or site URLs
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const safeUrl = u => /^(https?:\/\/|assets\/)/i.test(String(u ?? '')) ? esc(u) : '#';
+        // Medium's CDN resizes on the fly: serve card-sized thumbnails instead of the feed's 1024px originals
+        const MEDIUM_IMG = /^https:\/\/(?:cdn-images-1\.medium\.com|miro\.medium\.com)\/(?:max\/\d+|v2\/resize:fit:\d+)\//;
+        const mediumSized = (u, w) => String(u).replace(MEDIUM_IMG, m => m.replace(/(?:max\/\d+|v2\/resize:fit:\d+)\/$/, `v2/resize:fit:${w}/`));
+        function thumbAttrs(u, sizes) {
+            if (!MEDIUM_IMG.test(String(u ?? ''))) return `src="${safeUrl(u)}"`;
+            return `src="${safeUrl(mediumSized(u, 800))}" srcset="${[400, 800].map(w => `${safeUrl(mediumSized(u, w))} ${w}w`).join(', ')}" sizes="${sizes}"`;
+        }
+        const REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // a data file failed to load: say so and point to the full page instead of leaving an empty grid
+        function loadFailed(id, href, label) {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = `<p class="load-failed">Couldn't load this list right now. <a href="${href}">${label} &rarr;</a></p>`;
+        }
 
 
         // Role badge helpers for speaking cards
@@ -2464,7 +2509,7 @@
             const roles = Array.isArray(role) ? role : [role];
             const badges = roles.map(r => {
                 const { icon = 'fas fa-tag', color = 'default' } = ROLES[r] || {};
-                return `<span class="event-role role-${esc(color)}"><i class="${esc(icon)}"></i> ${esc(r)}</span>`;
+                return `<span class="event-role role-${esc(color)}"><i class="${esc(icon)}" aria-hidden="true"></i> ${esc(r)}</span>`;
             }).join('');
             return `<div class="event-roles">${badges}</div>`;
         }
@@ -2494,18 +2539,24 @@
                     const icon = RESOURCE_ICONS[r.type] || 'fas fa-link';
                     const typeClass = 'type-' + (r.type || 'code');
                     const href = resolveUrl(r.url);
-                    return `<a href="${safeUrl(href)}" target="_blank" rel="noopener" class="resource-link ${esc(typeClass)}"><i class="${icon}"></i> ${esc(r.label)}</a>`;
+                    return `<a href="${safeUrl(href)}" target="_blank" rel="noopener" class="resource-link ${esc(typeClass)}"><i class="${icon}" aria-hidden="true"></i> ${esc(r.label)}</a>`;
                 }).join('')
             }</div>`;
         }
 
         // Mobile menu toggle
-        function toggleMenu() {
+        function toggleMenu(force) {
             const menu = document.getElementById('mobile-menu');
-            const icon = document.getElementById('menu-icon');
-            menu.classList.toggle('open');
-            icon.className = menu.classList.contains('open') ? 'fas fa-times' : 'fas fa-bars';
+            const open = menu.classList.toggle('open', force);
+            document.getElementById('menu-icon').className = open ? 'fas fa-times' : 'fas fa-bars';
+            document.getElementById('menu-toggle').setAttribute('aria-expanded', open);
         }
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && document.getElementById('mobile-menu').classList.contains('open')) {
+                toggleMenu(false);
+                document.getElementById('menu-toggle').focus();
+            }
+        });
 
         // Nav scroll effect
         window.addEventListener('scroll', () => {
@@ -2524,14 +2575,8 @@
 
         document.querySelectorAll('.animate-on-scroll').forEach(el => observer.observe(el));
 
-        // Smooth scroll for anchor links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function(e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            });
-        });
+        // In-page links (#about, …) use native fragment navigation: CSS scroll-behavior gives the
+        // smooth scroll + nav offset (off under reduced motion), and the browser moves focus and the hash.
 
         // Load projects from JSON (single source of truth: data/projects.json)
         async function loadProjects() {
@@ -2539,7 +2584,11 @@
             try {
                 const response = await fetch('data/projects.json', { cache: 'no-cache' });
                 projects = await response.json();
-            } catch (e) { console.error('Failed to load projects.json — run via a local server, not file://', e); return; }
+            } catch (e) {
+                console.error('Failed to load projects.json — run via a local server, not file://', e);
+                loadFailed('projects-container', 'projects.html', 'See all projects');
+                return;
+            }
 
             const container = document.getElementById('projects-container');
             const featuredProjects = projects.filter(p => p.featured);
@@ -2547,14 +2596,14 @@
 
             container.innerHTML = featuredProjects.map(project => `
                 <div class="project-card animate-on-scroll">
-                    <div class="project-icon"><i class="${esc(project.icon)}" style="color:${esc(project.iconColor)}"></i></div>
-                    <h4>${esc(project.title)}</h4>
+                    <div class="project-icon"><i class="${esc(project.icon)}" style="color:${/^#[0-9a-f]{3,8}$/i.test(project.iconColor) ? project.iconColor : 'var(--term-green)'}" aria-hidden="true"></i></div>
+                    <h3>${esc(project.title)}</h3>
                     <p>${esc(project.description)}</p>
                     <div class="project-tech">
                         ${project.tech.map(tech => `<span>${esc(tech)}</span>`).join('')}
                     </div>
                     <a href="${safeUrl(project.repo)}" target="_blank" rel="noopener" class="project-link">
-                        View on GitHub <i class="fas fa-arrow-right"></i>
+                        View on GitHub <i class="fas fa-arrow-right" aria-hidden="true"></i>
                     </a>
                 </div>
             `).join('');
@@ -2588,10 +2637,10 @@
                         <span class="next-date"><b>${d.getDate()}</b><span>${d.toLocaleDateString('en-US', { month: 'short' })}</span></span>
                         <span class="next-main">
                             <span class="next-title">${esc(e.title)}</span>
-                            <span class="next-meta"><i class="fas fa-map-marker-alt"></i> ${esc(e.location)}</span>
+                            <span class="next-meta"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> ${esc(e.location)}</span>
                         </span>
                         <span class="countdown${e.date === TODAY ? ' now' : ''}"><span class="live-dot"></span>${countdown(e.date)}</span>
-                        <i class="fas fa-arrow-right next-arrow"></i>
+                        <i class="fas fa-arrow-right next-arrow" aria-hidden="true"></i>
                     </a>`;
             }).join('');
             const more = upcoming.length - 3;
@@ -2607,7 +2656,11 @@
             try {
                 const [response] = await Promise.all([fetch('data/speaking.json', { cache: 'no-cache' }), loadRoles()]);
                 events = await response.json();
-            } catch (e) { console.error('Failed to load speaking.json — run via a local server, not file://', e); return; }
+            } catch (e) {
+                console.error('Failed to load speaking.json — run via a local server, not file://', e);
+                loadFailed('speaking-highlights', 'speaking.html', 'See all talks');
+                return;
+            }
 
             renderNextUp(events.filter(isUpcoming).sort((a, b) => a.date.localeCompare(b.date)));
 
@@ -2617,11 +2670,11 @@
 
             container.innerHTML = recentEvents.map(event => `
                 <div class="event-card animate-on-scroll">
-                    <h4>${esc(event.title)}</h4>
+                    <h3>${esc(event.title)}</h3>
                     ${renderRole(event.role)}
                     <div class="event-meta">
-                        ${event.date ? `<span class="event-date"><i class="fas fa-calendar-day"></i> ${formatDate(event.date)}</span>` : ''}
-                        <span><i class="fas fa-map-marker-alt"></i> ${esc(event.location)}</span>
+                        ${event.date ? `<span class="event-date"><i class="fas fa-calendar-day" aria-hidden="true"></i> ${formatDate(event.date)}</span>` : ''}
+                        <span><i class="fas fa-map-marker-alt" aria-hidden="true"></i> ${esc(event.location)}</span>
                     </div>
                     <div class="event-topics">
                         ${event.topics.map(topic => `<span class="event-topic">${esc(topic)}</span>`).join('')}
@@ -2639,16 +2692,21 @@
             try {
                 const response = await fetch('data/testimonials.json', { cache: 'no-cache' });
                 testimonials = await response.json();
-            } catch (e) { console.error('Failed to load testimonials.json — run via a local server, not file://', e); return; }
+            } catch (e) { console.error('Failed to load testimonials.json — run via a local server, not file://', e); }
 
             const track = document.getElementById('testimonial-track');
-            if (!track || testimonials.length === 0) return;
+            if (!track) return;
+            // nothing to show (or the fetch failed): hide the whole section rather than leave an empty heading
+            if (!Array.isArray(testimonials) || !testimonials.length) {
+                document.getElementById('testimonials').hidden = true;
+                return;
+            }
 
             function buildCard(t) {
-                const initials = t.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
-                const stars = Array(t.stars || 5).fill('<i class="fas fa-star"></i>').join('');
+                const initials = String(t.name || '').split(/\s+/).filter(Boolean).map(w => w[0]).join('').substring(0, 2).toUpperCase();
+                const stars = Array(t.stars || 5).fill('<i class="fas fa-star" aria-hidden="true"></i>').join('');
                 const extLink = t.link
-                    ? `<a href="${safeUrl(t.link)}" target="_blank" rel="noopener" class="testimonial-ext-link" title="View original"><i class="fab fa-linkedin"></i></a>`
+                    ? `<a href="${safeUrl(t.link)}" target="_blank" rel="noopener" class="testimonial-ext-link" title="View original" aria-label="View the original testimonial"><i class="fab fa-linkedin" aria-hidden="true"></i></a>`
                     : '';
                 return `
                     <div class="testimonial-card">
@@ -2656,7 +2714,7 @@
                         <blockquote>"${esc(t.quote)}"</blockquote>
                         <div class="testimonial-footer">
                             <div class="testimonial-author">
-                                <div class="testimonial-avatar">${initials}</div>
+                                <div class="testimonial-avatar" aria-hidden="true">${esc(initials)}</div>
                                 <div>
                                     <div class="testimonial-name">${esc(t.name)}</div>
                                     <div class="testimonial-role">${esc(t.role)}</div>
@@ -2667,9 +2725,11 @@
                     </div>`;
             }
 
-            // Build cards — duplicate set for seamless infinite loop
+            // Build cards — a second, hidden copy makes the loop seamless. Screen readers and the
+            // keyboard only get the first copy; under reduced motion there is no loop, so no copy.
             const cards = testimonials.map(buildCard).join('');
-            track.innerHTML = cards + cards;
+            const copy = cards.replace(/class="testimonial-card"/g, 'class="testimonial-card" aria-hidden="true" inert');
+            track.innerHTML = REDUCED_MOTION ? cards : cards + copy;
         }
 
         // Animated counter for stat numbers
@@ -2700,7 +2760,8 @@
                 }
             });
         }, { threshold: 0.5 });
-        document.querySelectorAll('.hero-stat-value, .speaking-stat-value').forEach(el => statObserver.observe(el));
+        // hero stats are above the fold, so they stay static (no "500+" → "0+" flash on load)
+        if (!REDUCED_MOTION) document.querySelectorAll('.speaking-stat-value').forEach(el => statObserver.observe(el));
 
         // Load blog preview from data/blog.json (synced from Medium by .github/workflows/sync-medium.yml)
         async function loadBlogPreview() {
@@ -2714,7 +2775,7 @@
                 if (!items.length) throw new Error('No articles');
             } catch (e) {
                 // Fallback: hide skeletons and show a simple message
-                container.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-muted);font-family:var(--font-mono)"><i class="fab fa-medium" style="font-size:2rem;display:block;margin-bottom:12px;color:var(--term-green);opacity:0.4"></i><p>Visit <a href="https://medium.com/@nomadicmehul" target="_blank" style="color:var(--term-green)">Medium</a> to read my latest articles.</p></div>';
+                container.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-muted);font-family:var(--font-mono)"><i class="fab fa-medium" aria-hidden="true" style="font-size:2rem;display:block;margin-bottom:12px;color:var(--term-green);opacity:0.4"></i><p>Visit <a href="https://medium.com/@nomadicmehul" target="_blank" rel="noopener" style="color:var(--term-green)">Medium</a> to read my latest articles.</p></div>';
                 return;
             }
 
@@ -2724,8 +2785,8 @@
 
             container.innerHTML = items.map(item => {
                 const thumbHtml = item.thumbnail
-                    ? `<img src="${safeUrl(item.thumbnail)}" alt="${esc(item.title)}" loading="lazy">`
-                    : `<div class="blog-preview-thumb-placeholder"><i class="fab fa-medium"></i></div>`;
+                    ? `<img ${thumbAttrs(item.thumbnail, '(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 380px')} alt="" loading="lazy" decoding="async">`
+                    : `<div class="blog-preview-thumb-placeholder"><i class="fab fa-medium" aria-hidden="true"></i></div>`;
                 const tags = (item.categories || []).slice(0, 3).map(t => `<span class="blog-preview-tag">${esc(t)}</span>`).join('');
 
                 return `
@@ -2733,13 +2794,13 @@
                         <div class="blog-preview-thumb">${thumbHtml}</div>
                         <div class="blog-preview-body">
                             <div class="blog-preview-meta">
-                                <span class="blog-preview-date"><i class="fas fa-calendar-day"></i> ${formatBlogDate(item.pubDate)}</span>
-                                <span><i class="fas fa-clock"></i> ${esc(item.readTime)}</span>
+                                <span class="blog-preview-date"><i class="fas fa-calendar-day" aria-hidden="true"></i> ${formatBlogDate(item.pubDate)}</span>
+                                <span><i class="fas fa-clock" aria-hidden="true"></i> ${esc(item.readTime)}</span>
                             </div>
-                            <h4>${esc(item.title)}</h4>
+                            <h3>${esc(item.title)}</h3>
                             <p class="blog-preview-excerpt">${esc(item.excerpt)}</p>
                             <div class="blog-preview-tags">${tags}</div>
-                            <span class="blog-preview-link">Read on Medium <i class="fas fa-arrow-right"></i></span>
+                            <span class="blog-preview-link">Read on Medium <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
                         </div>
                     </a>
                 `;
@@ -2757,7 +2818,7 @@
         // ===== Matrix Rain Background =====
         (function() {
             const canvas = document.getElementById('matrix-bg');
-            if (!canvas) return;
+            if (!canvas || REDUCED_MOTION) return;
             const ctx = canvas.getContext('2d');
             let w, h, columns, drops;
 
@@ -2767,8 +2828,9 @@
                 w = canvas.width = window.innerWidth;
                 h = canvas.height = window.innerHeight;
                 const fontSize = 14;
-                columns = Math.floor(w / fontSize);
-                drops = Array(columns).fill(1);
+                // phones fire resize when the URL bar shows/hides: keep the rain unless the width changed
+                const cols = Math.floor(w / fontSize);
+                if (cols !== columns) { columns = cols; drops = Array(columns).fill(1); }
             }
 
             function draw() {
@@ -2814,5 +2876,6 @@
             observer.observe(el.closest('.coffee-terminal'));
         })();
     </script>
+    <script>document.querySelectorAll('.copy-year').forEach(el => el.textContent = new Date().getFullYear());</script>
 </body>
 </html>
