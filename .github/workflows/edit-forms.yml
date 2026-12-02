@@ -5,6 +5,11 @@ name: Refresh MANAGE.md, forms & entry dates
 #  - stamp added/updated dates on new or changed entries (stamp_dates.py)
 #  - regenerate MANAGE.md (entries by year/month with update/remove links) and the issue forms
 # (issue-to-data.yml does both itself; its GITHUB_TOKEN pushes don't trigger this.)
+#
+# No concurrency group on purpose: GitHub keeps only one pending run per group and cancels the
+# others, and every push needs its own run (its own "before" for the date stamps). Runs that
+# overlap each other, or issue-to-data / sync-medium, are safe: a rejected push redoes the refresh
+# on the new main (all steps are idempotent) and pushes again.
 
 on:
   push:
@@ -28,6 +33,7 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       GH_TOKEN: ${{ github.token }}
       PYTHONDONTWRITEBYTECODE: "1"
@@ -36,28 +42,30 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Organize event files
-        run: python3 .github/scripts/event_files.py
-
-      - name: Stamp entry dates
+      - name: Organize files, stamp dates, regenerate MANAGE.md and forms, commit
         env:
           BEFORE: ${{ github.event.before }}
         run: |
           # manual runs and brand-new branches have no usable "before"; compare with the previous commit
-          if [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then BEFORE=HEAD~1; fi
-          python3 .github/scripts/stamp_dates.py --base "$BEFORE"
-
-      - name: Regenerate MANAGE.md and forms
-        run: python3 .github/scripts/build_manage.py
-
-      - name: Commit if changed
-        run: |
-          # only look at what this job commits (not e.g. __pycache__ left by the scripts)
-          [ -z "$(git status --porcelain -- data assets .github/ISSUE_TEMPLATE MANAGE.md)" ] && { echo "Already up to date"; exit 0; }
+          if [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then BEFORE=$(git rev-parse HEAD~1); fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A data assets .github/ISSUE_TEMPLATE MANAGE.md
-          git commit -m "chore: organize event files, stamp entry dates, refresh MANAGE.md and forms"
-          git push
-          # data files changed, and pushes made with GITHUB_TOKEN don't trigger deploy.yml
-          git diff --quiet HEAD~1 -- data || gh workflow run deploy.yml --ref main --repo "$GITHUB_REPOSITORY"
+          for try in 1 2 3; do
+            # a failed download is only a warning (retried next run); other file errors fail the job
+            python3 .github/scripts/event_files.py
+            python3 .github/scripts/stamp_dates.py --base "$BEFORE"
+            python3 .github/scripts/build_manage.py
+            # only look at what this job commits (not e.g. __pycache__ left by the scripts)
+            [ -z "$(git status --porcelain -- data assets .github/ISSUE_TEMPLATE MANAGE.md)" ] && { echo "Already up to date"; exit 0; }
+            git add -A data assets .github/ISSUE_TEMPLATE MANAGE.md
+            git commit -q -m "chore: organize event files, stamp entry dates, refresh MANAGE.md and forms"
+            if git push origin HEAD:main; then
+              # data files changed, and pushes made with GITHUB_TOKEN don't trigger deploy.yml
+              git diff --quiet HEAD~1 -- data || gh workflow run deploy.yml --ref main --repo "$GITHUB_REPOSITORY"
+              exit 0
+            fi
+            echo "::warning::Push rejected (main moved on); redoing the refresh on the latest main (try $try of 3)"
+            sleep $((try * 5))
+            git fetch -q origin main && git reset -q --hard FETCH_HEAD && git clean -qfd -- assets
+          done
+          exit 1
