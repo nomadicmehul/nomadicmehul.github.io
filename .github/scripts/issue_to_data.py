@@ -24,7 +24,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from event_files import local_path, local_paths, organize, prune
+from event_files import is_safe, local_path, local_paths, organize, prune
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = "https://nomadicmehul.dev"
@@ -74,13 +74,15 @@ def form_url(value):
 
 
 def parse_date(value):
-    """YYYY-MM-DD, or a written-out date: 22 Oct 2026, Oct 22nd, 2026, 22.10.2026, 2026/10/22."""
+    """YYYY-MM-DD, or a written-out date: 22 Oct 2026, Oct 22nd, 2026, 22.10.2026, 2026/10/22.
+    Years outside 2000–2100 (typos like 0026) count as invalid."""
     s = " ".join(re.sub(r"(\d)(st|nd|rd|th)\b", r"\1", value.replace(",", " ")).split())
     for fmt in DATE_FORMATS:
         try:
-            return datetime.strptime(s, fmt).date()
+            day = datetime.strptime(s, fmt).date()
         except ValueError:
-            pass
+            continue
+        return day if 2000 <= day.year <= 2100 else None
     return None
 
 
@@ -110,6 +112,8 @@ def validate_speaking(e, errors):
             continue
         elif re.match(r"^\w+:", r["url"]) or " " in r["url"].strip():
             errors.append(f"**{r['type']}** link must start with `http://` or `https://` (got `{r['url']}`)")
+        elif not is_safe(local_path(r["url"])):
+            errors.append(f"**{r['type']}**: `{r['url']}` must be a file under `assets/` (no `..`) or a full URL")
         elif not (ROOT / local_path(r["url"])).is_file():
             # a file already on the site: bare names live in assets/slides/, paths start at the site root
             errors.append(f"**{r['type']}**: `{local_path(r['url'])}` doesn't exist — drag the file into the issue or paste a full URL")
@@ -238,16 +242,34 @@ def entry_labels(kind, data):
     return labels
 
 
+def identity(kind, e):
+    """What makes an entry unique: speaking title + date, project repo, testimonial quote."""
+    if kind == "speaking":
+        return (e.get("title"), e.get("date"))
+    if kind == "project":
+        return e.get("repo")
+    return " ".join(str(e.get("quote", "")).split()).lower()
+
+
+DUPLICATE = {
+    "speaking": "An event with this title and date already exists",
+    "project": "A project with this repo already exists",
+    "testimonial": "A testimonial with this quote already exists",
+}
+
+
+def check_duplicate(kind, entry, data, errors):
+    if any(e is not entry and identity(kind, e) == identity(kind, entry) for e in data):
+        errors.append(DUPLICATE[kind])
+
+
 def add(kind, f, data, errors):
     t = TYPES[kind]
     entry = t["build"](f)
     if kind == "speaking":  # the Content Studio sends every link as "type | label | url" lines
         apply_resources(entry, f.get("Add resources", ""), "", errors)
     t["validate"](entry, errors)
-    if kind == "speaking" and any(e.get("title") == entry["title"] and e.get("date") == entry["date"] for e in data):
-        errors.append("An event with this title and date already exists")
-    if kind == "project" and any(p.get("repo") == entry["repo"] for p in data):
-        errors.append("A project with this repo already exists")
+    check_duplicate(kind, entry, data, errors)
     if not errors:
         data.insert(0, entry)
     return "add", entry
@@ -339,6 +361,7 @@ def edit(kind, f, data, errors):
     if not (changed or add_res or remove_res):
         errors.append("Nothing to update — fill in at least one field (blank fields are left unchanged)")
     t["validate"](entry, errors)
+    check_duplicate(kind, entry, data, errors)  # e.g. renamed onto another entry's title + date
     return "update", entry
 
 

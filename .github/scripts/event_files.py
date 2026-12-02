@@ -11,11 +11,13 @@ copies that no event links to any more.
 
 Run directly to tidy every event in data/speaking.json (edit-forms.yml does this after a direct push).
 """
+import http.client
 import json
 import mimetypes
 import re
-import shutil
 import sys
+import unicodedata
+import urllib.error
 import urllib.request
 from pathlib import Path
 from urllib.parse import unquote, urlparse
@@ -51,9 +53,28 @@ def local_paths(entry):
     return [p for r in entry.get("resources", []) if (p := local_path(r["url"]))]
 
 
+def is_safe(path):
+    """True for a site-root path that stays inside assets/ (no '..', not absolute, no symlink pointing out)."""
+    p = Path(path)
+    if not path or p.is_absolute() or ".." in p.parts:
+        return False
+    try:
+        (ROOT / p).resolve().relative_to((ROOT / "assets").resolve())
+    except ValueError:
+        return False
+    return True
+
+
 def clean_name(name):
-    name = re.sub(r"[^A-Za-z0-9._-]+", "-", unquote(name))
-    return re.sub(r"-{2,}", "-", name).strip("-.") or "file"
+    """'Hand out (final).PDF' → 'Hand-out-final.pdf'. Same algorithm as clean_name() in the demo repos'
+    event_info.py and cleanName() in studio.html / demo-studio.html."""
+    def part(s):
+        s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()
+        return re.sub(r"-{2,}", "-", re.sub(r"[^A-Za-z0-9._-]+", "-", s)).strip("-.")
+    name = unquote(name)
+    m = re.search(r"\.[A-Za-z0-9]+$", name)
+    stem, suffix = (name[:m.start()], m.group(0).lower()) if m else (name, "")
+    return (part(stem) or "file") + suffix
 
 
 def place(data, name, dest):
@@ -81,19 +102,31 @@ def download(url, dest, rtype):
     return place(data, clean_name(name), dest)
 
 
-def organize(entry, errors):
-    """Download or copy the entry's files into its folder; returns the site-root paths it wrote."""
+def organize(entry, errors, warnings=None):
+    """Download or copy the entry's files into its folder; returns the site-root paths it wrote.
+
+    A failed download is an error, unless `warnings` is given (the run over all events): then it
+    goes there instead, the resource keeps its attachment URL and the next run tries again."""
     dest, saved = folder(entry), []
     for r in entry.get("resources", []):
         url, src = r["url"], local_path(r["url"])
+        if src and not is_safe(src):
+            errors.append(f"**{r['type']}**: `{url}` must be a file under `assets/` (no `..`)")
+            continue
         try:
             if ATTACHMENT.match(url):
-                r["url"] = download(url, dest, r["type"])
+                try:
+                    r["url"] = download(url, dest, r["type"])
+                except (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError, ValueError) as e:  # network, HTTP status, too big
+                    if warnings is None:
+                        raise
+                    warnings.append(f"{entry.get('title')} ({entry.get('date')}): couldn't download {r['type']} {url} ({e})")
+                    continue
             elif src and Path(src).parent.as_posix() != dest and (ROOT / src).is_file():
                 r["url"] = place((ROOT / src).read_bytes(), clean_name(Path(src).name), dest)
             else:
                 continue
-        except (OSError, ValueError) as e:
+        except (OSError, ValueError, http.client.HTTPException) as e:
             errors.append(f"**{r['type']}**: couldn't save `{url}` to the site ({e})")
             continue
         saved.append(r["url"])
@@ -104,7 +137,7 @@ def prune(paths, events):
     """Delete files in `paths` that no event links to any more, then any folders left empty."""
     used = {p for e in events for p in local_paths(e)}
     for p in set(paths) - used:
-        if not p.startswith((EVENTS_DIR + "/", LEGACY_DIR + "/")) or ".." in p:
+        if not p.startswith((EVENTS_DIR + "/", LEGACY_DIR + "/")) or not is_safe(p):
             continue
         f = ROOT / p
         if f.is_file():
@@ -119,16 +152,21 @@ def main():
     path = ROOT / "data" / "speaking.json"
     events = json.loads(path.read_text())
     before = [p for e in events for p in local_paths(e)]
-    errors, saved = [], []
+    errors, warnings, saved = [], [], []
     for e in events:
-        saved += organize(e, errors)
+        saved += organize(e, errors, warnings)
     prune(before, events)
     path.write_text(json.dumps(events, indent=2, ensure_ascii=False) + "\n")
     for p in saved:
         print(f"saved {p}")
+    # A failed download (network, deleted attachment, too big) mustn't block date stamping and
+    # MANAGE.md for every later push: warn, keep the URL, try again next run. Paths outside
+    # assets/ and errors reading or writing repo files still fail the job.
+    for w in warnings:
+        print(f"::warning::{w}")
     for err in errors:
-        print(f"error: {err}", file=sys.stderr)
-    print(f"{len(saved)} file(s) organized, {len(errors)} error(s)")
+        print(f"::error::{err}")
+    print(f"{len(saved)} file(s) organized, {len(warnings)} download warning(s), {len(errors)} error(s)")
     return 1 if errors else 0
 
 
