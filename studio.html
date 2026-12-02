@@ -541,7 +541,9 @@
         const $ = id => document.getElementById(id);
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const isUrl = s => /^https?:\/\/\S+$/.test(s);
-        const isLocal = s => /^assets\/\S+$/.test(s) || /^[^:/\s]+\.\w+$/.test(s);   // a file already on the site
+        // a file already on the site: only paths the event being edited already links to (new links must be https://)
+        const isLocal = s => !!original && !isUrl(s) && (original.resources || []).some(r => r.url === s);
+        const looksLikeDomain = s => /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(s);   // www.devopsdays.org → suggest https://
         const todayIso = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
 
         let EVENTS = [], ROLES = [], LABELS = [], TOPICS = [], TOKEN = null, LOGIN = '', EXTRA = '';
@@ -600,24 +602,29 @@
             } catch (_) {}
             TOKEN = token;
         }
+        // invalid: the token itself is wrong (expired, someone else's, missing scope), not a network or GitHub hiccup
+        const tokenError = (msg, invalid) => Object.assign(new Error(msg), { invalid });
         async function verifyToken(token) {
-            const res = await fetch(API + '/user', { headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}` } });
-            if (res.status === 401) throw new Error("GitHub didn't accept this token — check it was copied completely and hasn't expired.");
-            if (!res.ok) throw new Error(`GitHub answered HTTP ${res.status}.`);
+            const res = await fetch(API + '/user', { headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}` }, cache: 'no-store' });
+            if (res.status === 401) throw tokenError("GitHub didn't accept this token — check it was copied completely and hasn't expired.", true);
+            if (!res.ok) throw tokenError(`GitHub answered HTTP ${res.status}.`, false);
             const user = await res.json();
-            if (user.login.toLowerCase() !== OWNER) throw new Error(`This token belongs to ${user.login}, not ${OWNER}.`);
-            const scopes = res.headers.get('x-oauth-scopes');   // only classic tokens send this
-            if (scopes !== null && !/\b(public_)?repo\b/.test(scopes)) throw new Error('The token needs the public_repo scope.');
+            if (user.login.toLowerCase() !== OWNER) throw tokenError(`This token belongs to ${user.login}, not ${OWNER}.`, true);
+            const header = res.headers.get('x-oauth-scopes');   // only classic tokens send this
+            const scopes = header === null ? null : header.split(',').map(x => x.trim()).filter(Boolean);
+            if (scopes && !scopes.includes('public_repo') && !scopes.includes('repo')) throw tokenError('The token needs the public_repo scope.', true);
             // more than public_repo (private repos, deleting repos, admin, …) is more than these pages need
-            EXTRA = scopes === null ? '' : scopes.split(',').map(x => x.trim()).filter(x => x && x !== 'public_repo').join(', ');
+            EXTRA = scopes ? scopes.filter(x => x !== 'public_repo').join(', ') : '';
             return user.login;
         }
         async function call(method, path, body, accept = 'application/vnd.github+json') {
-            const res = await fetch(API + path, { method, headers: { Accept: accept, Authorization: `Bearer ${TOKEN}`, 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+            const res = await fetch(API + path, { method, headers: { Accept: accept, Authorization: `Bearer ${TOKEN}`, 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' }, body: body && JSON.stringify(body), cache: 'no-store' });
             const data = res.status === 204 ? null : accept.includes('raw') ? await res.text() : await res.json().catch(() => null);
-            if (!res.ok) throw new Error(`${data?.message || res.statusText} (HTTP ${res.status})`);
+            if (!res.ok) throw Object.assign(new Error(`${data?.message || res.statusText} (HTTP ${res.status})`), { status: res.status });
             return data;
         }
+        // an error whose message is HTML built here (links), never text from GitHub or the user
+        const htmlError = html => Object.assign(new Error(html), { html: true });
         function renderConnect() {
             const on = connected();
             $('connect').classList.toggle('on', on);
@@ -668,7 +675,10 @@
             $('picker-count').textContent = `${EVENTS.length} events`;
 
             loadToken();
-            if (TOKEN) verifyToken(TOKEN).then(l => { LOGIN = l; renderConnect(); }).catch(() => { storeToken(null); renderConnect(); render(); toast('Your saved GitHub token stopped working — connect again'); });
+            if (TOKEN) verifyToken(TOKEN).then(l => { LOGIN = l; renderConnect(); }).catch(e => {
+                if (!e.invalid) { toast("Couldn't verify the GitHub token right now — it's kept; publishing will say if it fails"); return; }
+                storeToken(null); renderConnect(); render(); toast('Your saved GitHub token stopped working — connect again');
+            });
             renderConnect();
             $('loading').hidden = true; $('studio').hidden = false;
             restoreDraft();
@@ -680,6 +690,10 @@
 
         // ?new&title=…&date=…&location=…&topics=a,b&event=<url>&code=<url> — sent by Demo Studio's "Add to speaking page"
         function prefill(params) {
+            history.replaceState(null, '', location.pathname);   // a reload shouldn't overwrite later edits
+            // restoreDraft() already loaded an unsaved new event: don't replace it without asking
+            const draft = JSON.stringify(draftOf(state)) !== JSON.stringify(draftOf(blank()));
+            if (draft && !confirm(`Replace your unsaved draft${state.title.trim() ? ` “${state.title.trim()}”` : ''} with the event from Demo Studio?`)) { render(); return; }
             state = blank();
             ['title', 'date', 'location'].forEach(k => { if (params.get(k)) state[k] = params.get(k); });
             state.topics = (params.get('topics') || '').split(',').map(t => t.trim()).filter(Boolean)
@@ -689,7 +703,6 @@
                 ...(params.get('code') ? [{ type: 'code', label: '', url: params.get('code') }] : []),
                 { type: 'slides', label: '', url: '', upload: false },
             ];
-            history.replaceState(null, '', location.pathname);   // a reload shouldn't overwrite later edits
             render();
         }
 
@@ -999,7 +1012,7 @@
             s.resources.forEach((r, i) => {
                 if (r.upload && connected() && !r.file) errs['res' + i] = `${RES[r.type]?.name || r.type}: choose the file, or remove the row`;
                 else if (!r.upload && !r.url.trim()) errs['res' + i] = `${RES[r.type]?.name || r.type}: paste a URL, upload a file, or remove the row`;
-                else if (!r.upload && !isUrl(r.url.trim()) && !isLocal(r.url.trim())) errs['res' + i] = `${RES[r.type]?.name || r.type}: link must start with https://`;
+                else if (!r.upload && !isUrl(r.url.trim()) && !isLocal(r.url.trim())) errs['res' + i] = `${RES[r.type]?.name || r.type}: link must start with https://` + (looksLikeDomain(r.url.trim()) ? ` — try https://${r.url.trim()}` : '');
             });
             const dup = EVENTS.find((e, i) => i !== originalIndex && e.title.trim().toLowerCase() === s.title.trim().toLowerCase() && e.date === s.date);
             if (dup) errs.title = 'An event with this title and date already exists';
@@ -1180,15 +1193,48 @@
             $('pub-steps').innerHTML = steps.map(s => `<li class="${s.state}"><i class="fas fa-${{ wait: 'circle', run: 'circle-notch fa-spin', ok: 'check', err: 'xmark' }[s.state]}" aria-hidden="true"></i><span>${s.text}${s.note ? `<small>${s.note}</small>` : ''}</span></li>`).join('');
         }
 
+        // an event without the dates the workflow stamps, keys sorted: tells whether two copies are the same
+        const canon = e => JSON.stringify(e, (k, v) => v && typeof v === 'object' && !Array.isArray(v)
+            ? Object.fromEntries(Object.keys(v).filter(x => x !== 'added' && x !== 'updated').sort().map(x => [x, v[x]])) : v);
+        // speaking.json as it is on GitHub (the deployed copy this page loaded can be minutes behind)
+        const fetchEvents = (ref = 'main') => call('GET', `/repos/${REPO}/contents/data/speaking.json?ref=${ref}`, null, 'application/vnd.github.raw+json').then(JSON.parse);
+        function setEvents(list) {
+            EVENTS = list; LABELS = entryLabels(EVENTS); $('picker-count').textContent = `${EVENTS.length} events`;
+            if (mode === 'edit' && !original) renderPicker();
+        }
+
+        // One commit on top of main. If main moved meanwhile (422 "not a fast forward") and the new commits touch
+        // none of the paths we write, put ours on top of them once; otherwise stop rather than overwrite them.
+        async function commitToMain(tree, message, parent, baseTree) {
+            for (let attempt = 0; ; attempt++) {
+                const t = await call('POST', `/repos/${REPO}/git/trees`, { base_tree: baseTree, tree });
+                const c = await call('POST', `/repos/${REPO}/git/commits`, { message, tree: t.sha, parents: [parent] });
+                try { await call('PATCH', `/repos/${REPO}/git/refs/heads/main`, { sha: c.sha }); return c; }
+                catch (e) {
+                    if (attempt || e.status !== 422 || !/fast.forward/i.test(e.message)) throw e;
+                    const ref = await call('GET', `/repos/${REPO}/git/ref/heads/main`);
+                    const cmp = await call('GET', `/repos/${REPO}/compare/${parent}...${ref.object.sha}`);
+                    const ours = new Set(tree.map(x => x.path)), files = cmp.files || [];
+                    if (cmp.status !== 'ahead' || files.length >= 300 || files.some(f => ours.has(f.filename) || ours.has(f.previous_filename)))
+                        throw new Error('speaking.json changed on GitHub while saving (another edit, or the bot that stamps dates) — nothing was saved. Wait a moment, reload the page and try again.');
+                    parent = ref.object.sha;
+                    baseTree = (await call('GET', `/repos/${REPO}/git/commits/${parent}`)).tree.sha;
+                }
+            }
+        }
+
+        let publishing = false;
         async function publish(action) {
+            if (publishing) return;
             if (action !== 'remove' && $('publish').getAttribute('aria-disabled') === 'true') { touched.add('*'); update(); toast('Fix the items marked in red first'); return; }
+            publishing = true; published = '';
             const s = state, uploads = s.resources.filter(r => r.upload && r.file);
             const steps = [
                 { text: 'Get the latest speaking.json from GitHub', state: 'wait' },
                 { text: action === 'remove' ? 'Remove the event and its files' : uploads.length ? `Upload ${uploads.length} file${uploads.length > 1 ? 's' : ''} and save the event` : 'Save the event', state: 'wait' },
                 { text: 'Deploy the site', state: 'wait' },
             ];
-            let i = 0;
+            let i = 0, commitLink = '';
             const run = note => { steps[i].state = 'run'; steps[i].note = note || ''; progress(steps); };
             const ok = note => { steps[i].state = 'ok'; if (note !== undefined) steps[i].note = note; i++; progress(steps); };
             $('pub-title').textContent = { add: 'Adding the event', update: 'Saving changes', remove: 'Removing the event' }[action];
@@ -1199,98 +1245,132 @@
                 run();
                 const ref = await call('GET', `/repos/${REPO}/git/ref/heads/main`);
                 const head = await call('GET', `/repos/${REPO}/git/commits/${ref.object.sha}`);
-                const events = JSON.parse(await call('GET', `/repos/${REPO}/contents/data/speaking.json?ref=${ref.object.sha}`, null, 'application/vnd.github.raw+json'));
+                const events = await fetchEvents(ref.object.sha);
                 const before = fileSets(events);
                 let idx = -1;
                 if (action !== 'add') {
                     idx = events.findIndex(e => e.title === original.title && (e.date || '') === (original.date || ''));
-                    if (idx < 0) throw new Error('This event changed on GitHub since the page loaded — reload the page and try again.');
+                    // e.g. a deploy still running, or the bot moved the files after an earlier title change:
+                    // saving this form would bring back old values (and old file paths), so stop
+                    if (idx < 0 || (action === 'update' && canon(events[idx]) !== canon(original))) {
+                        setEvents(events); originalIndex = idx;   // picking the event again now loads GitHub's version
+                        throw new Error('This event changed on GitHub since you opened it, so nothing was saved. Note your edits, click “Change” and pick the event again (it now loads the latest version), then redo them.');
+                    }
                 }
                 ok();
 
                 run();
                 const tree = [];
                 let entry = null;
+                const ch = action === 'update' ? diff() : null;
                 if (action === 'remove') events.splice(idx, 1);
                 else {
                     if (events.some((e, j) => j !== idx && e.title.trim().toLowerCase() === s.title.trim().toLowerCase() && e.date === s.date))
                         throw new Error('An event with this title and date already exists.');
-                    const folder = folderOf(s.title.trim(), s.date);
-                    const taken = new Set(before);
-                    const resources = [];
-                    for (const r of s.resources.filter(r => r.upload ? r.file : r.url.trim())) {
-                        let url = r.url.trim();
-                        if (r.upload) {
-                            const name = cleanName(r.file.name);
-                            let path = folder + name, n = 1;
-                            while (taken.has(path)) path = `${folder}${name.replace(/(\.[^.]*)?$/, `-${++n}$1`)}`;
-                            taken.add(path);
-                            steps[i].note = `uploading ${esc(r.file.name)}…`; progress(steps);
-                            const blob = await call('POST', `/repos/${REPO}/git/blobs`, { content: await base64(r.file), encoding: 'base64' });
-                            tree.push({ path, mode: '100644', type: 'blob', sha: blob.sha });
-                            url = path;
+                    // resources are rebuilt from the form only when they were changed here; otherwise GitHub's stay
+                    let resources = null;
+                    if (action === 'add' || ch.add.length || ch.remove.length) {
+                        const folder = folderOf(s.title.trim(), s.date);
+                        const taken = new Set(before);
+                        resources = [];
+                        for (const r of s.resources.filter(r => r.upload ? r.file : r.url.trim())) {
+                            let url = r.url.trim();
+                            if (r.upload) {
+                                const name = cleanName(r.file.name);
+                                let path = folder + name, n = 1;
+                                while (taken.has(path)) path = `${folder}${name.replace(/(\.[^.]*)?$/, `-${++n}$1`)}`;
+                                taken.add(path);
+                                steps[i].note = `uploading ${esc(r.file.name)}…`; progress(steps);
+                                const blob = await call('POST', `/repos/${REPO}/git/blobs`, { content: await base64(r.file), encoding: 'base64' });
+                                tree.push({ path, mode: '100644', type: 'blob', sha: blob.sha });
+                                url = path;
+                            }
+                            resources.push({ type: r.type, label: r.label.trim() || RES[r.type]?.label || r.type, url });
                         }
-                        resources.push({ type: r.type, label: r.label.trim() || RES[r.type]?.label || r.type, url });
                     }
-                    const fields = { year: Number(s.date.slice(0, 4)), date: s.date, title: s.title.trim(), location: s.location.trim(), role: s.roles.length ? [...s.roles] : ['Speaker'], topics: [...s.topics], resources };
-                    if (action === 'add') { entry = fields; events.unshift(entry); }
-                    else { entry = Object.assign(events[idx], fields); }   // keeps added/updated; the workflow re-stamps updated
+                    if (action === 'add') {
+                        entry = { year: Number(s.date.slice(0, 4)), date: s.date, title: s.title.trim(), location: s.location.trim(), role: s.roles.length ? [...s.roles] : ['Speaker'], topics: [...s.topics], resources };
+                        events.unshift(entry);
+                    } else {
+                        // only the fields changed in the form; added/updated stay and the workflow re-stamps updated
+                        entry = events[idx];
+                        const f = ch.fields;
+                        if ('New title' in f) entry.title = s.title.trim();
+                        if ('New date' in f) { entry.date = s.date; entry.year = Number(s.date.slice(0, 4)); }
+                        if ('New location' in f) entry.location = s.location.trim();
+                        if ('New roles' in f) entry.role = [...s.roles];
+                        if ('New topics' in f) entry.topics = [...s.topics];
+                        if (resources) entry.resources = resources;
+                    }
                     events.sort((a, b) => (b.date || '').localeCompare(a.date || ''));   // newest first, like issue_to_data.py
                 }
                 const after = fileSets(events);
                 [...before].filter(p => !after.has(p) && /^assets\/(events|slides)\//.test(p)).forEach(path => tree.push({ path, mode: '100644', type: 'blob', sha: null }));
                 tree.push({ path: 'data/speaking.json', mode: '100644', type: 'blob', content: JSON.stringify(events, null, 2) + '\n' });
                 const name = action === 'remove' ? original.title : entry.title;
-                const t = await call('POST', `/repos/${REPO}/git/trees`, { base_tree: head.tree.sha, tree });
-                const c = await call('POST', `/repos/${REPO}/git/commits`, { message: `data: ${action} speaking event "${name}"`, tree: t.sha, parents: [ref.object.sha] });
-                await call('PATCH', `/repos/${REPO}/git/refs/heads/main`, { sha: c.sha });
-                ok(`<a href="https://github.com/${REPO}/commit/${c.sha}" target="_blank" rel="noopener">commit ${c.sha.slice(0, 7)}</a>` + (uploads.length && action !== 'remove' ? ' · ' + entry.resources.filter(r => r.url.startsWith('assets/')).map(r => esc(r.url)).join(', ') : ''));
+                const c = await commitToMain(tree, `data: ${action} speaking event "${name}"`, ref.object.sha, head.tree.sha);
+                published = action;   // saved: from here on, only the deploy can still go wrong
+                setEvents(events);
+                commitLink = `<a href="https://github.com/${REPO}/commit/${c.sha}" target="_blank" rel="noopener">commit ${c.sha.slice(0, 7)}</a>`;
+                ok(commitLink + (uploads.length && action !== 'remove' ? ' · ' + (entry.resources || []).filter(r => r.url.startsWith('assets/')).map(r => esc(r.url)).join(', ') : ''));
 
                 run('GitHub Pages is building it');
                 // Any deploy of main that starts after this commit includes it. The push starts one, then edit-forms.yml
                 // stamps the dates and starts another, which cancels the first (deploy.yml: cancel-in-progress) — so a
                 // cancelled run just means a newer one took over.
                 const since = Date.parse(c.committer?.date || new Date().toISOString()) - 5000;
-                let live = null, failed = null;
+                let live = null, failed = null, lastErr = null;
                 for (let n = 0; n < 70 && !live && !failed; n++) {
                     await sleep(n < 4 ? 4000 : 6000);
-                    const runs = (await call('GET', `/repos/${REPO}/actions/workflows/deploy.yml/runs?branch=main&per_page=10`)).workflow_runs || [];
+                    let runs;
+                    try { runs = (await call('GET', `/repos/${REPO}/actions/workflows/deploy.yml/runs?branch=main&per_page=10`)).workflow_runs || []; lastErr = null; }
+                    catch (e) { lastErr = e; steps[i].note = `couldn't check the deploy (${esc(e.message)}) — trying again`; progress(steps); continue; }
                     const ours = runs.filter(r => Date.parse(r.created_at) >= since);
                     live = ours.find(r => r.conclusion === 'success');
                     const newest = ours[0];   // newest first
                     if (!live && newest?.status === 'completed' && !['success', 'cancelled'].includes(newest.conclusion)) failed = newest;
                     if (ours.length) steps[i].note = `GitHub Pages is building it · ${ours.length > 1 ? 'a newer deploy took over' : newest.status.replace('_', ' ')}`, progress(steps);
                 }
-                if (failed) throw new Error(`the deploy failed — <a href="${esc(failed.html_url)}" target="_blank" rel="noopener">see the log</a>; the change is saved`);
-                if (!live) throw new Error(`still deploying — <a href="https://github.com/${REPO}/actions" target="_blank" rel="noopener">check Actions</a>; the change is saved`);
+                if (failed) throw htmlError(`the deploy failed — <a href="${esc(failed.html_url)}" target="_blank" rel="noopener">see the log</a>`);
+                if (!live) throw htmlError(`${lastErr ? "couldn't get the deploy status from GitHub" : 'still deploying'} — <a href="https://github.com/${REPO}/actions" target="_blank" rel="noopener">check Actions</a>`);
                 ok('live now (refresh the page if it still shows the old version)');
 
                 $('pub-title').textContent = { add: 'Event added', update: 'Changes saved', remove: 'Event removed' }[action];
                 $('pub-intro').textContent = 'A bot adds the added/updated dates and refreshes MANAGE.md in a moment.';
                 $('pub-view').hidden = false;
-                EVENTS = events; LABELS = entryLabels(EVENTS); $('picker-count').textContent = `${EVENTS.length} events`;
-                published = action;
             } catch (e) {
-                steps[i].state = 'err'; steps[i].note = /<a /.test(e.message) ? e.message : esc(e.message); progress(steps);
-                $('pub-title').textContent = 'Something went wrong';
-                $('pub-intro').textContent = i < 2 ? 'Nothing was changed — fix what the step says and try again.' : '';
+                steps[i].state = 'err'; steps[i].note = e.html ? e.message : esc(e.message); progress(steps);
+                if (published) {   // the commit is on main; only the deploy status is unknown or failed
+                    $('pub-title').textContent = 'Saved — check the deploy';
+                    $('pub-intro').innerHTML = `Your change is saved on GitHub (${commitLink}); only the deploy needs a look.`;
+                } else {
+                    $('pub-title').textContent = 'Something went wrong';
+                    $('pub-intro').textContent = i < 2 ? 'Nothing was changed — fix what the step says and try again.' : '';
+                }
             }
+            // what's on main now, for the next edit (the bot may still stamp dates or move files; publish() checks again)
+            if (published) await fetchEvents().then(setEvents, () => {});
+            publishing = false;
             $('pub-done').disabled = false;
         }
         const base64 = file => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = () => rej(r.error); r.readAsDataURL(file); });
         let published = '';
-        $('pub-done').addEventListener('click', () => {
-            $('publish-dialog').close();
+        // Esc can't close the dialog while publishing; Done or Esc afterwards resets the form
+        $('publish-dialog').addEventListener('cancel', e => { if (publishing) e.preventDefault(); });
+        $('pub-done').addEventListener('click', () => $('publish-dialog').close());
+        $('publish-dialog').addEventListener('close', () => {
+            if (publishing) { $('publish-dialog').showModal(); return; }   // closed anyway (repeated Esc): keep showing progress
             if (published === 'add') { clearDraft(); state = blank(); touched = new Set(); render(); }
             else if (published) setMode('edit');
             published = '';
         });
-        window.addEventListener('beforeunload', e => { if ($('publish-dialog').open && $('pub-done').disabled) e.preventDefault(); });
+        window.addEventListener('beforeunload', e => { if (publishing) e.preventDefault(); });
 
         // ---------- drafts (new mode only) ----------
+        const draftOf = s => ({ ...s, resources: s.resources.map(r => ({ ...r, file: null })) });   // picked files can't be stored
         function saveDraft() {
             if (mode !== 'new') return;
-            try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ ...state, resources: state.resources.map(r => ({ ...r, file: null })) })); } catch (_) {}
+            try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draftOf(state))); } catch (_) {}
         }
         function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (_) {} }
         function restoreDraft(reset) {
@@ -1323,7 +1403,7 @@
             else if (original) pick(originalIndex);
         });
         document.addEventListener('keydown', e => {
-            if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !$('side').hidden) {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !$('side').hidden && !publishing && !document.querySelector('dialog[open]')) {
                 e.preventDefault();
                 if (connected()) return publish(mode === 'new' ? 'add' : 'update');
                 if ($('submit').getAttribute('aria-disabled') === 'true') return submit(e);
