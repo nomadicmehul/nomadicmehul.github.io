@@ -9,7 +9,7 @@
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         :root {
@@ -18,7 +18,7 @@
             --term-purple: #c084fc; --term-blue: #60a5fa;
             --bg-primary: #0a0e17; --bg-secondary: #0f1623; --bg-tertiary: #151d2e;
             --bg-card: #111827; --bg-elevated: #1e293b;
-            --text-primary: #e2e8f0; --text-secondary: #94a3b8; --text-muted: #64748b;
+            --text-primary: #e2e8f0; --text-secondary: #94a3b8; --text-muted: #8492a6;
             --border-default: #1e293b; --border-hover: #334155;
             --border-accent: rgba(74, 222, 128, 0.3);
             --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -335,6 +335,7 @@
         .seg { display: inline-flex; border: 1px solid var(--border-hover); border-radius: 8px; overflow: hidden; }
         .seg button { border: none; background: var(--bg-secondary); padding: 8px 14px; cursor: pointer; font-size: 0.85rem; color: var(--text-secondary); display: inline-flex; gap: 6px; align-items: center; }
         .seg button[aria-pressed="true"] { background: rgba(74,222,128,.14); color: var(--term-green); }
+        .seg button:disabled { opacity: .45; cursor: not-allowed; }
 
         .media { display: flex; gap: 14px; align-items: flex-start; }
         .thumb {
@@ -432,7 +433,7 @@
                 <div class="nav-links">
                     <a href="studio.html">Content Studio</a>
                     <a href="speaking.html">Speaking</a>
-                    <a href="https://github.com/nomadicmehul?tab=repositories" target="_blank" rel="noopener" class="btn btn-primary btn-sm"><i class="fab fa-github"></i> Repos</a>
+                    <a href="https://github.com/nomadicmehul?tab=repositories" target="_blank" rel="noopener" class="btn btn-primary btn-sm"><i class="fab fa-github" aria-hidden="true"></i> Repos</a>
                 </div>
             </div>
         </div>
@@ -446,12 +447,12 @@
                 <p>Make a GitHub repo for a workshop or talk: event details, poster and files go in, and the README builds itself. Write your demo steps below it and push your code as usual.</p>
                 <div class="hero-bar">
                     <div class="segmented" role="tablist" aria-label="Mode">
-                        <button role="tab" id="tab-new" aria-selected="true"><i class="fas fa-plus"></i> New demo repo</button>
-                        <button role="tab" id="tab-edit" aria-selected="false"><i class="fas fa-pen"></i> Update a repo</button>
+                        <button role="tab" id="tab-new" aria-selected="true"><i class="fas fa-plus" aria-hidden="true"></i> New demo repo</button>
+                        <button role="tab" id="tab-edit" aria-selected="false"><i class="fas fa-pen" aria-hidden="true"></i> Update a repo</button>
                     </div>
                     <div class="quick-links">
-                        <a class="btn btn-ghost btn-sm" href="studio.html"><i class="fas fa-microphone"></i> Speaking events</a>
-                        <a class="btn btn-ghost btn-sm" href="links-studio.html"><i class="fas fa-link"></i> Links page</a>
+                        <a class="btn btn-ghost btn-sm" href="studio.html"><i class="fas fa-microphone" aria-hidden="true"></i> Speaking events</a>
+                        <a class="btn btn-ghost btn-sm" href="links-studio.html"><i class="fas fa-link" aria-hidden="true"></i> Links page</a>
                     </div>
                 </div>
             </div>
@@ -465,7 +466,7 @@
             </div>
 
             <div class="banner" id="setup" hidden>
-                <i class="fas fa-wrench"></i>
+                <i class="fas fa-wrench" aria-hidden="true"></i>
                 <div>
                     <b>One-time setup: the template repo isn't ready yet.</b> Every demo repo is created from <code>nomadicmehul/event-demo-template</code>.
                     <ol>
@@ -476,7 +477,7 @@
                 </div>
             </div>
 
-            <div class="loading" id="loading"><i class="fas fa-circle-notch fa-spin"></i> loading…</div>
+            <div class="loading" id="loading"><i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i> loading…</div>
 
             <div class="studio" id="studio" hidden>
                 <form id="form" autocomplete="off" novalidate>
@@ -490,8 +491,8 @@
                         </div>
                         <div class="editing" id="editing" hidden>
                             <div class="what"><b id="editing-title"></b><span id="editing-meta"></span></div>
-                            <a class="btn btn-ghost btn-sm" id="open-repo" target="_blank" rel="noopener" href="#"><i class="fab fa-github"></i> Open</a>
-                            <button type="button" class="btn btn-ghost btn-sm" id="change-repo"><i class="fas fa-arrow-right-arrow-left"></i> Change</button>
+                            <a class="btn btn-ghost btn-sm" id="open-repo" target="_blank" rel="noopener" href="#"><i class="fab fa-github" aria-hidden="true"></i> Open</a>
+                            <button type="button" class="btn btn-ghost btn-sm" id="change-repo"><i class="fas fa-arrow-right-arrow-left" aria-hidden="true"></i> Change</button>
                         </div>
                         <div class="help warn" id="picker-note"></div>
                     </section>
@@ -517,7 +518,7 @@
                                 <div class="field">
                                     <label class="lbl" for="f-date">--date</label>
                                     <div class="date-wrap">
-                                        <i class="fas fa-calendar-day"></i>
+                                        <i class="fas fa-calendar-day" aria-hidden="true"></i>
                                         <input class="input" id="f-date" type="date" min="2010-01-01" max="2100-12-31">
                                     </div>
                                     <div class="date-quick">
@@ -530,7 +531,7 @@
                                 <div class="field">
                                     <label class="lbl" for="f-location">--location</label>
                                     <div class="combo">
-                                        <i class="fas fa-map-marker-alt"></i>
+                                        <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
                                         <input class="input" id="f-location" placeholder="Start typing a city…" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="loc-list" spellcheck="false">
                                         <div class="combo-list" id="loc-list" role="listbox" aria-label="Location suggestions" hidden></div>
                                     </div>
@@ -574,7 +575,7 @@
                             <div class="field">
                                 <label class="lbl">--poster</label>
                                 <div class="media">
-                                    <div class="thumb" id="poster-thumb"><i class="fas fa-image"></i></div>
+                                    <div class="thumb" id="poster-thumb"><i class="fas fa-image" aria-hidden="true"></i></div>
                                     <div class="media-body">
                                         <div class="media-actions" id="poster-actions"></div>
                                         <input class="input" id="f-poster-url" placeholder="https://… image URL" hidden>
@@ -587,7 +588,7 @@
                                 <div class="file-list" id="file-list"></div>
                                 <label class="drop" id="files-drop" hidden>
                                     <input type="file" id="files-input" multiple>
-                                    <i class="fas fa-cloud-arrow-up"></i>
+                                    <i class="fas fa-cloud-arrow-up" aria-hidden="true"></i>
                                     <span><b>Drop files here</b> or click to choose — handouts, speaker card, photos, PDFs</span>
                                 </label>
                                 <label class="toggle-row" id="files-later"><input type="checkbox" id="f-add-files"> I'll attach files on GitHub (handouts, speaker card, photos, PDFs…)</label>
@@ -604,8 +605,8 @@
                             <div class="field">
                                 <label class="lbl">--visibility</label>
                                 <div class="seg" id="visibility">
-                                    <button type="button" data-v="public" aria-pressed="true"><i class="fas fa-globe"></i> Public</button>
-                                    <button type="button" data-v="private" aria-pressed="false"><i class="fas fa-lock"></i> Private</button>
+                                    <button type="button" data-v="public" aria-pressed="true"><i class="fas fa-globe" aria-hidden="true"></i> Public</button>
+                                    <button type="button" data-v="private" aria-pressed="false"><i class="fas fa-lock" aria-hidden="true"></i> Private</button>
                                 </div>
                                 <div class="help" id="h-visibility"></div>
                             </div>
@@ -617,7 +618,7 @@
                     <div>
                         <div class="side-label"><span>// README preview</span></div>
                         <div class="readme">
-                            <div class="readme-bar"><i class="fas fa-book-open"></i> <b>README.md</b> <span id="preview-repo"></span></div>
+                            <div class="readme-bar"><i class="fas fa-book-open" aria-hidden="true"></i> <b>README.md</b> <span id="preview-repo"></span></div>
                             <div class="readme-body" id="preview"></div>
                         </div>
                     </div>
@@ -627,7 +628,7 @@
 
                         <!-- Connected: one click does everything -->
                         <div id="direct" hidden>
-                            <button type="button" class="btn btn-primary btn-lg" id="publish"><i class="fas fa-rocket"></i> <span id="publish-text">Create repo &amp; publish</span></button>
+                            <button type="button" class="btn btn-primary btn-lg" id="publish"><i class="fas fa-rocket" aria-hidden="true"></i> <span id="publish-text">Create repo &amp; publish</span></button>
                             <div class="kbd" id="publish-note"></div>
                         </div>
 
@@ -638,7 +639,7 @@
                                 <div>
                                     <div class="step-t">Create the repo</div>
                                     <div class="step-d">Opens GitHub with the name filled in — click <b>Create repository</b>.</div>
-                                    <a class="btn btn-primary" id="create" target="_blank" rel="noopener" href="#"><i class="fab fa-github"></i> Create on GitHub</a>
+                                    <a class="btn btn-primary" id="create" target="_blank" rel="noopener" href="#"><i class="fab fa-github" aria-hidden="true"></i> Create on GitHub</a>
                                     <div class="status" id="repo-status"></div>
                                 </div>
                             </div>
@@ -647,7 +648,7 @@
                                 <div>
                                     <div class="step-t">Add the event details</div>
                                     <div class="step-d">Opens an issue in the new repo; drop in the poster and files, then submit.</div>
-                                    <a class="btn btn-primary" id="fill" target="_blank" rel="noopener" href="#"><i class="fas fa-file-pen"></i> Add details on GitHub</a>
+                                    <a class="btn btn-primary" id="fill" target="_blank" rel="noopener" href="#"><i class="fas fa-file-pen" aria-hidden="true"></i> Add details on GitHub</a>
                                 </div>
                             </div>
                             <div class="step off" id="step3">
@@ -655,16 +656,16 @@
                                 <div>
                                     <div class="step-t">Add to speaking page <span style="font-weight:400;color:var(--text-muted)">· optional</span></div>
                                     <div class="step-d">Opens the Content Studio with this event and the repo as its code link.</div>
-                                    <a class="btn btn-ghost" id="to-speaking" target="_blank" rel="noopener" href="#"><i class="fas fa-microphone"></i> Open in Content Studio</a>
+                                    <a class="btn btn-ghost" id="to-speaking" target="_blank" rel="noopener" href="#"><i class="fas fa-microphone" aria-hidden="true"></i> Open in Content Studio</a>
                                 </div>
                             </div>
                         </div>
                         <div id="steps-edit" hidden>
-                            <a class="btn btn-primary btn-lg" id="save" target="_blank" rel="noopener" href="#"><i class="fab fa-github"></i> Save changes on GitHub</a>
+                            <a class="btn btn-primary btn-lg" id="save" target="_blank" rel="noopener" href="#"><i class="fab fa-github" aria-hidden="true"></i> Save changes on GitHub</a>
                         </div>
                         <div class="submit-row">
-                            <button type="button" class="btn btn-ghost btn-sm" id="copy"><i class="fas fa-copy"></i> Copy issue text</button>
-                            <button type="button" class="btn btn-ghost btn-sm" id="reset"><i class="fas fa-rotate-left"></i> <span id="reset-text">Start over</span></button>
+                            <button type="button" class="btn btn-ghost btn-sm" id="copy"><i class="fas fa-copy" aria-hidden="true"></i> Copy issue text</button>
+                            <button type="button" class="btn btn-ghost btn-sm" id="reset"><i class="fas fa-rotate-left" aria-hidden="true"></i> <span id="reset-text">Start over</span></button>
                         </div>
                         <details class="issue" id="issue-details"><summary>What gets sent</summary><pre id="body-preview"></pre></details>
                     </section>
@@ -674,17 +675,17 @@
     </main>
 
     <dialog id="next">
-        <h3><i class="fab fa-github" style="color:var(--term-green)"></i> <span id="next-title">Finish on GitHub</span></h3>
+        <h3><i class="fab fa-github" aria-hidden="true" style="color:var(--term-green)"></i> <span id="next-title">Finish on GitHub</span></h3>
         <p id="next-intro"></p>
         <ol class="steps" id="next-steps"></ol>
         <div class="dialog-actions">
-            <a class="btn btn-ghost btn-sm" id="next-reopen" target="_blank" rel="noopener" href="#"><i class="fas fa-up-right-from-square"></i> Open again</a>
-            <button type="button" class="btn btn-primary btn-sm" id="next-done"><i class="fas fa-check"></i> Done</button>
+            <a class="btn btn-ghost btn-sm" id="next-reopen" target="_blank" rel="noopener" href="#"><i class="fas fa-up-right-from-square" aria-hidden="true"></i> Open again</a>
+            <button type="button" class="btn btn-primary btn-sm" id="next-done"><i class="fas fa-check" aria-hidden="true"></i> Done</button>
         </div>
     </dialog>
 
     <dialog id="connect-dialog">
-        <h3><i class="fab fa-github" style="color:var(--term-green)"></i> Connect GitHub</h3>
+        <h3><i class="fab fa-github" aria-hidden="true" style="color:var(--term-green)"></i> Connect GitHub</h3>
         <p>With a token, Demo Studio creates the repo and uploads your poster and files itself — no GitHub issue needed. The token is kept only in this browser and only sent to api.github.com.</p>
         <ol class="steps">
             <li><span><a href="https://github.com/settings/tokens/new?scopes=public_repo&amp;description=Studios+%28nomadicmehul.dev%29" target="_blank" rel="noopener" style="color:var(--term-green);text-decoration:underline">Create a classic token</a> — <b>public_repo</b> is already ticked (it can create and update public repos, not delete them). Pick an expiry such as 90 days, then <b>Generate token</b>.</span></li>
@@ -695,18 +696,18 @@
         <div class="help" id="token-help"></div>
         <div class="dialog-actions">
             <button type="button" class="btn btn-ghost btn-sm" id="connect-cancel">Cancel</button>
-            <button type="button" class="btn btn-primary btn-sm" id="connect-save"><i class="fas fa-plug"></i> Connect</button>
+            <button type="button" class="btn btn-primary btn-sm" id="connect-save"><i class="fas fa-plug" aria-hidden="true"></i> Connect</button>
         </div>
     </dialog>
 
     <dialog id="publish-dialog">
-        <h3><i class="fas fa-rocket" style="color:var(--term-green)"></i> <span id="pub-title">Publishing</span></h3>
+        <h3><i class="fas fa-rocket" aria-hidden="true" style="color:var(--term-green)"></i> <span id="pub-title">Publishing</span></h3>
         <p id="pub-intro"></p>
         <ol class="progress" id="pub-steps"></ol>
         <div class="dialog-actions">
-            <a class="btn btn-ghost btn-sm" id="pub-speaking" target="_blank" rel="noopener" href="#" hidden><i class="fas fa-microphone"></i> Add to speaking page</a>
-            <a class="btn btn-ghost btn-sm" id="pub-open" target="_blank" rel="noopener" href="#" hidden><i class="fab fa-github"></i> Open repo</a>
-            <button type="button" class="btn btn-primary btn-sm" id="pub-done" disabled><i class="fas fa-check"></i> Done</button>
+            <a class="btn btn-ghost btn-sm" id="pub-speaking" target="_blank" rel="noopener" href="#" hidden><i class="fas fa-microphone" aria-hidden="true"></i> Add to speaking page</a>
+            <a class="btn btn-ghost btn-sm" id="pub-open" target="_blank" rel="noopener" href="#" hidden><i class="fab fa-github" aria-hidden="true"></i> Open repo</a>
+            <button type="button" class="btn btn-primary btn-sm" id="pub-done" disabled><i class="fas fa-check" aria-hidden="true"></i> Done</button>
         </div>
     </dialog>
     <div class="toast" id="toast" role="status"></div>
@@ -744,7 +745,7 @@
         const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
         const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-        let TOPICS = [], REPOS = null, TOKEN = null, LOGIN = '', EXTRA = '';
+        let TOPICS = [], REPOS = null, TOKEN = null, LOGIN = '', EXTRA = '', SCOPES = null;
         const PAST_LOCS = {};
         let mode = 'new', original = null, repoName = '', repoNameEdited = false, visibility = 'public';
         let state = blank();
@@ -784,17 +785,19 @@
         }
         // read-only calls; work without a token (60 an hour), with one (5000 an hour, private repos too)
         async function gh(path, extra) {
-            const res = await fetch(API + path, { headers: headers(extra) });
-            if (res.status === 403 && res.headers.get('x-ratelimit-remaining') === '0') throw Object.assign(new Error('rate'), { rate: true });
+            const res = await fetch(API + path, { headers: headers(extra), cache: 'no-store' });   // GitHub's max-age=60 would hide a repo that was just created
+            if ([403, 429].includes(res.status) && res.headers.get('x-ratelimit-remaining') === '0') throw Object.assign(new Error('rate'), { rate: true });
             return res;
         }
         // calls that change something; throw with GitHub's message
         async function call(method, path, body) {
-            const res = await fetch(API + path, { method, headers: headers({ 'Content-Type': 'application/json' }), body: body && JSON.stringify(body) });
+            const res = await fetch(API + path, { method, headers: headers({ 'Content-Type': 'application/json' }), body: body && JSON.stringify(body), cache: 'no-store' });
             const data = res.status === 204 ? null : await res.json().catch(() => null);
-            if (!res.ok) throw new Error(`${data?.message || res.statusText} (HTTP ${res.status})`);
+            if (!res.ok) throw Object.assign(new Error(`${data?.message || res.statusText} (HTTP ${res.status})`), { status: res.status });
             return data;
         }
+        // an error whose message is HTML built here (links), never text from GitHub or the user
+        const htmlError = html => Object.assign(new Error(html), { html: true });
         function toast(msg) {
             const t = $('toast'); t.textContent = msg; t.classList.add('show');
             clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2400);
@@ -818,18 +821,24 @@
             } catch (_) {}
             TOKEN = token;
         }
+        // invalid: the token itself is wrong (expired, someone else's, missing scope), not a network or GitHub hiccup
+        const tokenError = (msg, invalid) => Object.assign(new Error(msg), { invalid });
         async function verifyToken(token) {
-            const res = await fetch(API + '/user', { headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}` } });
-            if (res.status === 401) throw new Error("GitHub didn't accept this token — check it was copied completely and hasn't expired.");
-            if (!res.ok) throw new Error(`GitHub answered HTTP ${res.status}.`);
+            const res = await fetch(API + '/user', { headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}` }, cache: 'no-store' });
+            if (res.status === 401) throw tokenError("GitHub didn't accept this token — check it was copied completely and hasn't expired.", true);
+            if (!res.ok) throw tokenError(`GitHub answered HTTP ${res.status}.`, false);
             const user = await res.json();
-            if (user.login.toLowerCase() !== OWNER) throw new Error(`This token belongs to ${user.login}, not ${OWNER}.`);
-            const scopes = res.headers.get('x-oauth-scopes');   // only classic tokens send this
-            if (scopes !== null && !/\b(public_)?repo\b/.test(scopes)) throw new Error('The token needs the public_repo scope.');
+            if (user.login.toLowerCase() !== OWNER) throw tokenError(`This token belongs to ${user.login}, not ${OWNER}.`, true);
+            const header = res.headers.get('x-oauth-scopes');   // only classic tokens send this
+            const scopes = header === null ? null : header.split(',').map(x => x.trim()).filter(Boolean);
+            if (scopes && !scopes.includes('public_repo') && !scopes.includes('repo')) throw tokenError('The token needs the public_repo scope.', true);
             // more than public_repo (private repos, deleting repos, admin, …) is more than these pages need
-            EXTRA = scopes === null ? '' : scopes.split(',').map(x => x.trim()).filter(x => x && x !== 'public_repo').join(', ');
+            EXTRA = scopes ? scopes.filter(x => x !== 'public_repo').join(', ') : '';
+            SCOPES = scopes;
             return user.login;
         }
+        // creating a private repo needs the full repo scope; null = unknown (fine-grained token, or not checked yet)
+        const canPrivate = () => !connected() || !SCOPES || SCOPES.includes('repo');
         function renderConnect() {
             const on = connected();
             $('connect').classList.toggle('on', on);
@@ -837,18 +846,18 @@
                 ? (EXTRA ? `<b style="color:var(--term-amber)">⚠ This token can also: ${esc(EXTRA)}.</b> Create one with only <b>public_repo</b> to limit the damage if it ever leaks. ` : '')
                   + `<b>Connected as ${esc(LOGIN || OWNER)}.</b> Pick the poster and files here; one click creates the repo, uploads everything and builds the README. <a href="https://github.com/settings/tokens" target="_blank" rel="noopener" style="text-decoration:underline">Manage or revoke the token</a>`
                 : '<b>Upload files right here?</b> Connect GitHub with a token and Demo Studio does everything in one click. Without it, you finish on GitHub by dropping files into an issue.';
-            $('connect-btn').innerHTML = on ? '<i class="fas fa-plug-circle-xmark"></i> Disconnect' : '<i class="fas fa-plug"></i> Connect GitHub';
+            $('connect-btn').innerHTML = on ? '<i class="fas fa-plug-circle-xmark" aria-hidden="true"></i> Disconnect' : '<i class="fas fa-plug" aria-hidden="true"></i> Connect GitHub';
             $('connect-btn').className = 'btn btn-sm ' + (on ? 'btn-ghost' : 'btn-primary');
         }
         $('connect-btn').addEventListener('click', () => {
-            if (connected()) { storeToken(null); LOGIN = ''; REPOS = null; renderConnect(); render(); toast('Removed from this browser. To revoke it everywhere, delete it on GitHub → Settings → Tokens'); return; }
+            if (connected()) { storeToken(null); LOGIN = ''; SCOPES = null; REPOS = null; renderConnect(); render(); toast('Removed from this browser. To revoke it everywhere, delete it on GitHub → Settings → Tokens'); return; }
             $('token-input').value = ''; $('token-help').textContent = ''; $('connect-dialog').showModal(); $('token-input').focus();
         });
         $('connect-cancel').addEventListener('click', () => $('connect-dialog').close());
         $('connect-save').addEventListener('click', async () => {
             const token = $('token-input').value.trim();
             if (!token) { $('token-help').textContent = 'Paste the token first.'; return; }
-            $('token-help').className = 'help'; $('token-help').innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> checking…';
+            $('token-help').className = 'help'; $('token-help').innerHTML = '<i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i> checking…';
             try {
                 LOGIN = await verifyToken(token);
                 storeToken(token, $('token-remember').checked);
@@ -875,7 +884,10 @@
                 $('event-names').innerHTML = events.map(e => `<option value="${esc(e.title)}">`).join('');
             } catch (_) { /* suggestions are optional */ }
             loadToken();
-            if (TOKEN) verifyToken(TOKEN).then(l => { LOGIN = l; renderConnect(); }).catch(() => { storeToken(null); renderConnect(); render(); toast('Your saved GitHub token stopped working — connect again'); });
+            if (TOKEN) verifyToken(TOKEN).then(l => { LOGIN = l; renderConnect(); update(); }).catch(e => {
+                if (!e.invalid) { toast("Couldn't verify the GitHub token right now — it's kept; publishing will say if it fails"); return; }
+                storeToken(null); renderConnect(); render(); toast('Your saved GitHub token stopped working — connect again');
+            });
             renderConnect();
             $('loading').hidden = true; $('studio').hidden = false;
             checkTemplate();
@@ -914,7 +926,7 @@
 
         async function loadRepos() {
             if (REPOS) return;
-            $('picker-results').innerHTML = '<div class="help"><i class="fas fa-circle-notch fa-spin"></i> Loading your repos…</div>';
+            $('picker-results').innerHTML = '<div class="help"><i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i> Loading your repos…</div>';
             try {
                 // with a token, /user/repos includes private repos
                 const res = await gh(connected() ? '/user/repos?affiliation=owner&per_page=100&sort=created' : `/users/${OWNER}/repos?per_page=100&sort=created`);
@@ -1126,8 +1138,8 @@
             const q = raw.trim();
             const past = Object.keys(PAST_LOCS).filter(l => !q || l.toLowerCase().includes(q.toLowerCase()))
                 .sort((a, b) => PAST_LOCS[b] - PAST_LOCS[a]).slice(0, q ? 5 : 6)
-                .map(l => ({ value: l, icon: /virtual|global/i.test(l) ? '<i class="fas fa-globe"></i>' : '<i class="fas fa-clock-rotate-left"></i>', sub: `${PAST_LOCS[l]} event${PAST_LOCS[l] > 1 ? 's' : ''}` }));
-            const online = q ? ONLINE.filter(l => l.toLowerCase().startsWith(q.toLowerCase()) && !PAST_LOCS[l]).map(l => ({ value: l, icon: '<i class="fas fa-globe"></i>', sub: 'online' })) : [];
+                .map(l => ({ value: l, icon: /virtual|global/i.test(l) ? '<i class="fas fa-globe" aria-hidden="true"></i>' : '<i class="fas fa-clock-rotate-left" aria-hidden="true"></i>', sub: `${PAST_LOCS[l]} event${PAST_LOCS[l] > 1 ? 's' : ''}` }));
+            const online = q ? ONLINE.filter(l => l.toLowerCase().startsWith(q.toLowerCase()) && !PAST_LOCS[l]).map(l => ({ value: l, icon: '<i class="fas fa-globe" aria-hidden="true"></i>', sub: 'online' })) : [];
             renderLocations(q, [...past, ...online], q.length >= 2 ? (geoCache[q.toLowerCase()] || 'loading') : null);
             clearTimeout(locTimer);
             if (q.length >= 2 && !geoCache[q.toLowerCase()]) locTimer = setTimeout(() => searchCities(q), 220);
@@ -1156,7 +1168,7 @@
             const opt = (o, i) => `<div class="combo-opt" role="option" id="loc-${i}" data-i="${i}" aria-selected="false"><span class="flag">${o.icon}</span><span class="main">${highlight(o.value, q)}</span><span class="sub">${esc(o.sub)}</span></div>`;
             let html = '';
             if (mine.length) html += '<div class="combo-head">Used before</div>' + mine.map(opt).join('');
-            if (cities === 'loading') html += '<div class="combo-note"><i class="fas fa-circle-notch fa-spin"></i> Searching cities…</div>';
+            if (cities === 'loading') html += '<div class="combo-note"><i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i> Searching cities…</div>';
             else if (cities === 'offline') html += '<div class="combo-note">City search is unavailable — type it as “City, Country”.</div>';
             else if (cityOpts.length) html += '<div class="combo-head">Cities</div>' + cityOpts.map((o, i) => opt(o, i + mine.length)).join('');
             else if (cities && !mine.length) html += `<div class="combo-note">No matches — “${esc(q)}” will be used as typed.</div>`;
@@ -1198,7 +1210,7 @@
         function renderTags(key) {
             const box = $(key === 'topics' ? 'topic-box' : 'speaker-box');
             box.querySelectorAll('.tag').forEach(t => t.remove());
-            box.insertAdjacentHTML('afterbegin', state[key].map((t, i) => `<span class="tag">${esc(t)}<button type="button" data-del="${i}" aria-label="Remove ${esc(t)}"><i class="fas fa-xmark"></i></button></span>`).join(''));
+            box.insertAdjacentHTML('afterbegin', state[key].map((t, i) => `<span class="tag">${esc(t)}<button type="button" data-del="${i}" aria-label="Remove ${esc(t)}"><i class="fas fa-xmark" aria-hidden="true"></i></button></span>`).join(''));
             if (key === 'topics') {
                 const chosen = new Set(state.topics.map(t => t.toLowerCase()));
                 $('topic-sugg').innerHTML = TOPICS.filter(t => !chosen.has(t.toLowerCase())).slice(0, 12)
@@ -1211,21 +1223,21 @@
                 const m = LINKS[l.type];
                 const local = !l.upload && l.url && !isUrl(l.url);
                 const uploadUi = on
-                    ? (l.file ? `<div class="chosen"><i class="fas fa-file-circle-check"></i><span>${esc(l.file.name)}</span> <span style="color:var(--text-muted)">${kb(l.file.size)}</span></div>` : '')
-                      + `<label class="btn btn-ghost btn-sm pick-file"><input type="file"><i class="fas fa-folder-open"></i> ${l.file ? 'Choose another file' : 'Choose file'}</label>`
-                    : `<div class="upload-note"><i class="fas fa-paperclip"></i><span>You'll drag the file in on GitHub. It's saved in the repo's <code>event/</code> folder.</span></div>`;
+                    ? (l.file ? `<div class="chosen"><i class="fas fa-file-circle-check" aria-hidden="true"></i><span>${esc(l.file.name)}</span> <span style="color:var(--text-muted)">${kb(l.file.size)}</span></div>` : '')
+                      + `<label class="btn btn-ghost btn-sm pick-file"><input type="file"><i class="fas fa-folder-open" aria-hidden="true"></i> ${l.file ? 'Choose another file' : 'Choose file'}</label>`
+                    : `<div class="upload-note"><i class="fas fa-paperclip" aria-hidden="true"></i><span>You'll drag the file in on GitHub. It's saved in the repo's <code>event/</code> folder.</span></div>`;
                 return `
                 <div class="res" data-i="${i}">
                     <div class="res-type t-${m.cls}"><i class="${m.icon}"></i> ${m.name}</div>
                     <div class="res-body">
                         ${l.upload ? uploadUi
-                          : local ? `<div class="local-file"><i class="fas fa-file"></i> ${esc(l.url)}</div>`
+                          : local ? `<div class="local-file"><i class="fas fa-file" aria-hidden="true"></i> ${esc(l.url)}</div>`
                           : `<input class="input" data-k="url" value="${esc(l.url)}" placeholder="${esc(m.ph)}" aria-label="${esc(m.name)} URL">`}
                         <input class="input res-label" data-k="label" value="${esc(l.label)}" placeholder="Button text: ${esc(m.label)}" aria-label="Button text">
                     </div>
                     <div class="res-actions">
-                        ${m.upload ? `<button type="button" class="icon-btn${l.upload ? ' on' : ''}" data-act="upload" title="${l.upload ? 'Use a URL instead' : 'Upload a file'}" aria-pressed="${!!l.upload}"><i class="fas fa-${l.upload ? 'link' : 'paperclip'}"></i></button>` : ''}
-                        <button type="button" class="icon-btn del" data-act="del" title="Remove"><i class="fas fa-xmark"></i></button>
+                        ${m.upload ? `<button type="button" class="icon-btn${l.upload ? ' on' : ''}" data-act="upload" title="${l.upload ? 'Use a URL instead' : 'Upload a file'}" aria-pressed="${!!l.upload}"><i class="fas fa-${l.upload ? 'link' : 'paperclip'}" aria-hidden="true"></i></button>` : ''}
+                        <button type="button" class="icon-btn del" data-act="del" title="Remove"><i class="fas fa-xmark" aria-hidden="true"></i></button>
                     </div>
                 </div>`;
             }).join('') || '<div class="help">No links yet.</div>';
@@ -1245,10 +1257,10 @@
             const thumb = $('poster-thumb');
             thumb.classList.toggle('has', !!src);
             thumb.style.backgroundImage = src ? `url("${src.replace(/"/g, '%22')}")` : '';
-            thumb.innerHTML = src ? '' : p.mode === 'upload' ? '<i class="fas fa-paperclip"></i>' : `<i class="fas fa-image"></i>`;
+            thumb.innerHTML = src ? '' : p.mode === 'upload' ? '<i class="fas fa-paperclip" aria-hidden="true"></i>' : `<i class="fas fa-image" aria-hidden="true"></i>`;
             thumb.title = on ? 'Drop an image here' : '';
-            const btn = (m, icon, text) => `<button type="button" class="chip${p.mode === m ? ' on c-green' : ''}" data-mode="${m}"><i class="fas fa-${icon}"></i> ${text}</button>`;
-            const pick = `<label class="chip pick-file${p.mode === 'upload' ? ' on c-green' : ''}"><input type="file" accept="image/*"><i class="fas fa-folder-open"></i> ${p.file ? 'Choose another image' : p.current ? 'Replace with an image…' : 'Choose image…'}</label>`;
+            const btn = (m, icon, text) => `<button type="button" class="chip${p.mode === m ? ' on c-green' : ''}" data-mode="${m}"><i class="fas fa-${icon}" aria-hidden="true"></i> ${text}</button>`;
+            const pick = `<label class="chip pick-file${p.mode === 'upload' ? ' on c-green' : ''}"><input type="file" accept="image/*"><i class="fas fa-folder-open" aria-hidden="true"></i> ${p.file ? 'Choose another image' : p.current ? 'Replace with an image…' : 'Choose image…'}</label>`;
             $('poster-actions').innerHTML = (p.current ? btn('keep', 'check', 'Keep current') : '')
                 + (on ? pick : btn('upload', 'paperclip', p.current ? 'Replace (upload on GitHub)' : 'Upload on GitHub'))
                 + btn('url', 'link', 'Image URL')
@@ -1263,12 +1275,12 @@
         function renderFiles() {
             const on = connected();
             $('file-list').innerHTML = state.files.map((f, i) => `
-                <div class="file-row${f.removed ? ' removed' : ''}"><i class="fas fa-file"></i><span title="${esc(f.path)}">${esc(f.path)}</span>
-                    <button type="button" class="icon-btn${f.removed ? '' : ' del'}" data-i="${i}" title="${f.removed ? 'Keep' : 'Delete from the repo'}"><i class="fas fa-${f.removed ? 'rotate-left' : 'trash'}"></i></button>
+                <div class="file-row${f.removed ? ' removed' : ''}"><i class="fas fa-file" aria-hidden="true"></i><span title="${esc(f.path)}">${esc(f.path)}</span>
+                    <button type="button" class="icon-btn${f.removed ? '' : ' del'}" data-i="${i}" title="${f.removed ? 'Keep' : 'Delete from the repo'}"><i class="fas fa-${f.removed ? 'rotate-left' : 'trash'}" aria-hidden="true"></i></button>
                 </div>`).join('')
                 + (on ? state.newFiles.map((f, i) => `
-                <div class="file-row new"><i class="fas fa-plus"></i><span title="${esc(f.name)}">${esc(f.name)}</span><span class="size">${kb(f.size)}</span>
-                    <button type="button" class="icon-btn del" data-new="${i}" title="Don't add"><i class="fas fa-xmark"></i></button>
+                <div class="file-row new"><i class="fas fa-plus" aria-hidden="true"></i><span title="${esc(f.name)}">${esc(f.name)}</span><span class="size">${kb(f.size)}</span>
+                    <button type="button" class="icon-btn del" data-new="${i}" title="Don't add"><i class="fas fa-xmark" aria-hidden="true"></i></button>
                 </div>`).join('') : '');
         }
 
@@ -1289,7 +1301,7 @@
             const s = state, out = [], on = connected();
             const src = posterSrc();
             if (src) out.push(`<img class="poster" src="${esc(src)}" alt="">`);
-            else if (s.poster.mode === 'upload') out.push(`<div class="poster-pending"><i class="fas fa-paperclip"></i> poster — ${on ? 'choose the image' : "you'll drop it on GitHub"}</div>`);
+            else if (s.poster.mode === 'upload') out.push(`<div class="poster-pending"><i class="fas fa-paperclip" aria-hidden="true"></i> poster — ${on ? 'choose the image' : "you'll drop it on GitHub"}</div>`);
             out.push(`<h1>${esc(s.title.trim() || 'Demo title')}</h1>`);
             const meta = [];
             if (s.event.trim()) meta.push((s.type ? `<b>${esc(s.type)}</b> at ` : '') + `<b>${esc(s.event.trim())}</b>`);
@@ -1351,11 +1363,14 @@
         }
 
         // ---------- repo name availability ----------
+        // Without a token GitHub allows 60 requests an hour, so the name is only checked once it has settled:
+        // when you leave the name, title, event or date field (connected: also after a short pause in typing).
         let nameTimer;
-        function checkName() {
+        function checkName(settled = false) {
             clearTimeout(nameTimer);
             const name = repoName;
             if (!/^[A-Za-z0-9._-]{1,100}$/.test(name) || nameStatus.name === name) return;
+            if (!settled && !connected()) return;
             nameStatus = { name, state: 'checking' }; update();
             nameTimer = setTimeout(async () => {
                 try {
@@ -1364,12 +1379,12 @@
                     nameStatus = { name, state: res.status === 404 ? 'free' : res.ok ? 'taken' : 'unknown' };
                 } catch (_) { nameStatus = { name, state: 'unknown' }; }
                 update();
-            }, 600);
+            }, settled ? 0 : 600);
         }
         function nameHelp() {
             if (!repoName) return 'Filled in from the event and title; edit it if you like';
             const st = nameStatus.name === repoName ? nameStatus.state : '';
-            return { checking: '<i class="fas fa-circle-notch fa-spin"></i> checking…', free: '<span style="color:var(--term-green)"><i class="fas fa-check"></i> available</span>',
+            return { checking: '<i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i> checking…', free: '<span style="color:var(--term-green)"><i class="fas fa-check" aria-hidden="true"></i> available</span>',
                      taken: `<span style="color:var(--term-amber)">exists — <a href="?repo=${encodeURIComponent(repoName)}" style="text-decoration:underline">update it instead</a>?</span>`,
                      unknown: "couldn't check (GitHub API limit) — GitHub will tell you if it's taken" }[st] || '';
         }
@@ -1442,7 +1457,14 @@
             setHelp('date', errs, dateHelp());
             setHelp('poster', errs, $('h-poster').dataset.base || '');
             if (mode === 'new') setHelp('repo', errs, nameHelp());
-            $('h-visibility').textContent = visibility === 'private' && !on ? 'Private repos work, but “Update a repo” only sees them when GitHub is connected.' : '';
+            const priv = $('visibility').querySelector('[data-v="private"]');
+            priv.disabled = !canPrivate();
+            if (priv.disabled && visibility === 'private') {
+                visibility = 'public';
+                $('visibility').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === 'public')));
+            }
+            $('h-visibility').textContent = priv.disabled ? 'Private needs a token with the full repo scope; yours has public_repo, which only creates public repos. Disconnect to create a private repo on GitHub instead.'
+                : visibility === 'private' && !on ? 'Private repos work, but “Update a repo” only sees them when GitHub is connected.' : '';
             $('about-count').textContent = state.about.length ? `${state.about.length}/4000` : '';
 
             const b = body();
@@ -1462,7 +1484,7 @@
             }
             if (mode === 'edit') items.unshift([b.changes.length > 0, b.changes.length ? `${b.changes.length} change${b.changes.length > 1 ? 's' : ''}` : 'No changes yet']);
             $('checks').innerHTML = items.map(([ok, text]) =>
-                `<li class="${ok === 'warn' ? 'warn' : ok ? 'ok' : 'err'}"><i class="fas fa-${ok === 'warn' ? 'paperclip' : ok ? 'check' : 'circle-exclamation'}"></i><span>${esc(text)}</span></li>`).join('');
+                `<li class="${ok === 'warn' ? 'warn' : ok ? 'ok' : 'err'}"><i class="fas fa-${ok === 'warn' ? 'paperclip' : ok ? 'check' : 'circle-exclamation'}" aria-hidden="true"></i><span>${esc(text)}</span></li>`).join('');
             $('changes').hidden = !(mode === 'edit' && b.changes.length);
             $('changes').innerHTML = b.changes.map(c => `<span>~ ${esc(c)}</span>`).join('');
 
@@ -1503,6 +1525,11 @@
             const keep = p => p && p.startsWith('event/') && taken.add(p);
             s.files.filter(f => !f.removed).forEach(f => keep(f.path));
             s.links.forEach(l => !l.upload && keep(l.url));
+            // the poster's path first, so a file that happens to be called poster.png can't overwrite it (or share its path)
+            const p = s.poster;
+            const posterPath = p.mode === 'upload' && p.file ? `event/poster${ext(p.file.name) || '.png'}` : '';
+            if (p.mode === 'keep') keep(p.current);
+            keep(posterPath);
             const placed = new Map();   // the same file picked twice (e.g. as slides and under files) is uploaded once
             const place = (file, name) => {
                 const id = `${file.name}|${file.size}|${file.lastModified}`;
@@ -1520,13 +1547,9 @@
                 type: l.type, label: l.label.trim() || LINKS[l.type].label, url: l.upload ? place(l.file, cleanName(l.file.name)) : l.url.trim(),
             }));
             if (links.length) ev.links = links;
-            const p = s.poster;
             if (p.mode === 'keep' && p.current) ev.poster = p.current;
             else if (p.mode === 'url' && p.url) ev.poster = p.url;
-            else if (p.mode === 'upload' && p.file) {
-                const path = `event/poster${ext(p.file.name) || '.png'}`;
-                taken.add(path); uploads.push({ path, file: p.file }); ev.poster = path;
-            }
+            else if (posterPath) { uploads.push({ path: posterPath, file: p.file }); ev.poster = posterPath; }
             const files = [...new Set([...s.files.filter(f => !f.removed).map(f => f.path), ...s.newFiles.map(f => place(f, cleanName(f.name)))])];
             if (files.length) ev.files = files;
             ev.updated = todayIso();
@@ -1550,29 +1573,56 @@
             }
             tree.push({ path: 'event.json', mode: '100644', type: 'blob', content: JSON.stringify(ev, null, 2) + '\n' });
             deletes.forEach(path => tree.push({ path, mode: '100644', type: 'blob', sha: null }));
-            const t = await call('POST', `/repos/${OWNER}/${repo}/git/trees`, { base_tree: head.tree.sha, tree });
-            const c = await call('POST', `/repos/${OWNER}/${repo}/git/commits`, { message, tree: t.sha, parents: [ref.object.sha] });
-            await call('PATCH', `/repos/${OWNER}/${repo}/git/refs/heads/${branch}`, { sha: c.sha });
-            return c.sha;
+            let parent = ref.object.sha, baseTree = head.tree.sha;
+            for (let attempt = 0; ; attempt++) {
+                const t = await call('POST', `/repos/${OWNER}/${repo}/git/trees`, { base_tree: baseTree, tree });
+                const c = await call('POST', `/repos/${OWNER}/${repo}/git/commits`, { message, tree: t.sha, parents: [parent] });
+                try { await call('PATCH', `/repos/${OWNER}/${repo}/git/refs/heads/${branch}`, { sha: c.sha }); return c.sha; }
+                catch (e) {
+                    // the branch moved meanwhile (e.g. the workflow pushed the README of an earlier save): if the new
+                    // commits touch none of the paths written here, put this commit on top of them, once
+                    if (attempt || e.status !== 422 || !/fast.forward/i.test(e.message)) throw e;
+                    const now = await call('GET', `/repos/${OWNER}/${repo}/git/ref/heads/${branch}`);
+                    const cmp = await call('GET', `/repos/${OWNER}/${repo}/compare/${parent}...${now.object.sha}`);
+                    const ours = new Set(tree.map(x => x.path)), files = cmp.files || [];
+                    if (cmp.status !== 'ahead' || files.length >= 300 || files.some(f => ours.has(f.filename) || ours.has(f.previous_filename)))
+                        throw new Error('event.json or the files changed in the repo while saving — nothing was saved. Reload the repo here and try again.');
+                    parent = now.object.sha;
+                    baseTree = (await call('GET', `/repos/${OWNER}/${repo}/git/commits/${parent}`)).tree.sha;
+                }
+            }
         }
 
         // the repo's event-info workflow renders the README after a push that changes event.json
+        const README_WORKFLOW = '.github/workflows/event-info.yml';
         async function waitForReadme(repo, sha) {
+            const actions = `<a href="https://github.com/${OWNER}/${encodeURIComponent(repo)}/actions" target="_blank" rel="noopener">Actions tab</a>`;
+            const start = Date.now();
+            let seen = false;
             for (let i = 0; i < 60; i++) {
                 await sleep(i < 5 ? 3000 : 5000);
-                const runs = await call('GET', `/repos/${OWNER}/${repo}/actions/runs?head_sha=${sha}`);
-                const run = runs.workflow_runs?.[0];
+                let runs;
+                try { runs = (await call('GET', `/repos/${OWNER}/${repo}/actions/runs?head_sha=${sha}`)).workflow_runs || []; }
+                catch (_) { continue; }   // a hiccup while checking: event.json is saved, keep waiting
+                const run = runs.find(r => (r.path || '').startsWith(README_WORKFLOW));   // not some other workflow of the repo
                 if (run?.status === 'completed') return run;
+                seen = seen || !!run;
+                if (!seen && Date.now() - start > 60000)
+                    throw htmlError(`the README workflow didn't start — check that <code>${README_WORKFLOW}</code> is in the repo and enabled in the ${actions}`);
             }
-            throw new Error('still running after 5 minutes — check the Actions tab');
+            throw htmlError(`still running after 5 minutes — check the ${actions}`);
         }
 
         function progress(steps) {
-            $('pub-steps').innerHTML = steps.map(s => `<li class="${s.state}"><i class="fas fa-${{ wait: 'circle', run: 'circle-notch fa-spin', ok: 'check', err: 'xmark' }[s.state]}"></i><span>${s.text}${s.note ? `<small>${s.note}</small>` : ''}</span></li>`).join('');
+            $('pub-steps').innerHTML = steps.map(s => `<li class="${s.state}"><i class="fas fa-${{ wait: 'circle', run: 'circle-notch fa-spin', ok: 'check', err: 'xmark' }[s.state]}" aria-hidden="true"></i><span>${s.text}${s.note ? `<small>${s.note}</small>` : ''}</span></li>`).join('');
         }
 
+        let publishing = false;
         async function publish() {
+            if (publishing) return;
             if ($('publish').getAttribute('aria-disabled') === 'true') { touched.add('*'); update(); toast('Fix the items marked in red first'); return; }
+            publishing = true; publishedNew = false; savedEdit = false;
+            let saved = false;
             const repo = repoName, creating = mode === 'new' && createdRepo !== repo;
             const work = plan();
             const steps = [
@@ -1601,30 +1651,37 @@
                 run();
                 const sha = await commit(repo, mode === 'new' && creating ? 'event: add event info' : 'event: update event info', work,
                     (n, total, path) => { steps[i].note = `${n}/${total} · ${esc(path)}`; progress(steps); });
+                saved = true;
                 ok(work.uploads.map(u => esc(u.path)).join(', '));
                 run('the repo’s workflow is writing it');
                 const wf = await waitForReadme(repo, sha);
-                if (wf.conclusion !== 'success') throw new Error(`the workflow failed — <a href="${esc(wf.html_url)}" target="_blank" rel="noopener">see the log</a>`);
+                if (wf.conclusion !== 'success') throw htmlError(`the workflow failed — <a href="${esc(wf.html_url)}" target="_blank" rel="noopener">see the log</a>`);
                 ok('');
                 $('pub-title').textContent = mode === 'new' ? 'Your demo repo is live' : 'Saved';
                 $('pub-intro').textContent = mode === 'new' ? 'Push your demo code as usual, and write setup steps under ## Demo in the README.' : 'The README and event.json are updated.';
                 $('pub-open').href = `https://github.com/${OWNER}/${repo}`; $('pub-open').hidden = false;
                 if (mode === 'new') { $('pub-speaking').href = speakingUrl(); $('pub-speaking').hidden = false; }
-                if (mode === 'new') { clearDraft(); publishedNew = true; }
+                if (mode === 'new') { clearDraft(); publishedNew = true; } else savedEdit = true;
             } catch (e) {
-                steps[i].state = 'err'; steps[i].note = /<a /.test(e.message) ? e.message : esc(e.message); progress(steps);
-                $('pub-title').textContent = 'Something went wrong';
-                $('pub-intro').textContent = 'Nothing you entered is lost — fix what the step says and click the button again.';
+                steps[i].state = 'err'; steps[i].note = e.html ? e.message : esc(e.message); progress(steps);
+                $('pub-title').textContent = saved ? 'Saved — check the README' : 'Something went wrong';
+                $('pub-intro').textContent = saved ? 'event.json and the files are saved in the repo; only the README build needs a look.'
+                    : 'Nothing you entered is lost — fix what the step says and click the button again.';
                 if (createdRepo) { $('pub-open').href = `https://github.com/${OWNER}/${createdRepo}`; $('pub-open').hidden = false; }
+                if (saved && mode === 'edit') savedEdit = true;   // reload event.json from the repo on Done
             }
+            publishing = false;
             $('pub-done').disabled = false;
         }
-        let publishedNew = false;
+        let publishedNew = false, savedEdit = false;
         $('publish').addEventListener('click', publish);
-        $('pub-done').addEventListener('click', () => {
-            $('publish-dialog').close();
+        // Esc can't close the dialog while publishing; Done or Esc afterwards resets the form
+        $('publish-dialog').addEventListener('cancel', e => { if (publishing) e.preventDefault(); });
+        $('pub-done').addEventListener('click', () => $('publish-dialog').close());
+        $('publish-dialog').addEventListener('close', () => {
+            if (publishing) { $('publish-dialog').showModal(); return; }   // closed anyway (repeated Esc): keep showing progress
             if (publishedNew) { publishedNew = false; REPOS = null; createdRepo = ''; restoreDraft(); render(); }
-            else if (mode === 'edit' && $('pub-title').textContent === 'Saved') { REPOS = null; setMode('edit', repoName); }
+            else if (savedEdit) { savedEdit = false; REPOS = null; setMode('edit', repoName); }
         });
 
         // ---------- steps on GitHub (not connected) ----------
@@ -1637,24 +1694,30 @@
             if (blocked(e, 'create')) return;
             step1Clicked = true; repoSeen = false; startPolling(); update();
         });
-        function startPolling() {
+        function startPolling(now = false) {
             stopPolling(); pollTries = 0;
             const name = repoName;
+            // without a token every check counts against GitHub's 60 an hour: fewer, slower checks (about 2 minutes)
+            const [every, maxTries] = connected() ? [7000, 25] : [15000, 8];
+            const waiting = () => {
+                $('repo-status').className = 'status';
+                $('repo-status').innerHTML = `<i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i> waiting for github.com/${OWNER}/${esc(name)}…`;
+            };
             const tick = async () => {
                 pollTries++;
-                $('repo-status').className = 'status';
-                $('repo-status').innerHTML = `<i class="fas fa-circle-notch fa-spin"></i> waiting for github.com/${OWNER}/${esc(name)}…`;
+                waiting();
                 try {
                     const res = await gh(`/repos/${OWNER}/${name}`);
                     if (res.ok) {
                         stopPolling(); repoSeen = true; nameStatus = { name, state: 'taken' };
-                        $('repo-status').className = 'status ok'; $('repo-status').innerHTML = '<i class="fas fa-check"></i> repo created — next, add the details';
+                        $('repo-status').className = 'status ok'; $('repo-status').innerHTML = '<i class="fas fa-check" aria-hidden="true"></i> repo created — next, add the details';
                         update(); return;
                     }
                 } catch (_) { stopPolling(); $('repo-status').className = 'status warn'; $('repo-status').textContent = "GitHub's API limit is reached — continue with step 2 once the repo exists."; return; }
-                if (pollTries >= 25) { stopPolling(); $('repo-status').className = 'status warn'; $('repo-status').innerHTML = 'Not seeing it yet. <button type="button" id="recheck">Check again</button>'; $('recheck').onclick = startPolling; }
+                if (pollTries >= maxTries) { stopPolling(); $('repo-status').className = 'status warn'; $('repo-status').innerHTML = 'Not seeing it yet. <button type="button" id="recheck">Check again</button>'; $('recheck').onclick = () => startPolling(true); }
             };
-            polling = setInterval(tick, 7000); tick();
+            polling = setInterval(tick, every);
+            if (now) tick(); else waiting();   // just clicked Create: the repo can't exist yet, so the first check waits
         }
         function stopPolling() { clearInterval(polling); polling = null; }
 
@@ -1670,9 +1733,22 @@
             if (state.addFiles) s.push('<li class="hl"><span><b>Files:</b> click the empty line under <code>### Files</code> and drag them in (several at once is fine).</span></li>');
             return s;
         }
+        // GitHub refuses /issues/new links over about 8 KB (a long About): then the body goes via the clipboard
+        const MAX_URL = 7000;
+        function openIssue(e, id) {
+            const url = $(id).href;
+            if (url.length <= MAX_URL) return { url, paste: [] };   // the link opens it by itself
+            e.preventDefault();
+            const short = issueUrl(repoName, `[event] ${state.title.trim()}`, 'Paste the copied event details here, replacing this line.\n');
+            navigator.clipboard.writeText(body().text).then(() => toast('Event details copied — paste them into the issue'), () => toast('Copy failed — use “Copy issue text” below, then paste it into the issue'));
+            window.open(short, '_blank', 'noopener');
+            return { url: short, paste: ['<li class="hl"><span><b>Paste the details.</b> They were too long for a link, so they\'re on your clipboard: select the text in the issue\'s box and paste (<kbd>⌘V</kbd> / <kbd>Ctrl V</kbd>).</span></li>'] };
+        }
         $('fill').addEventListener('click', e => {
             if (blocked(e, 'fill')) return;
-            showNext($('fill').href, 'Add the details on GitHub', `An issue opened in ${OWNER}/${repoName}.`, [
+            const { url, paste } = openIssue(e, 'fill');
+            showNext(url, 'Add the details on GitHub', `An issue opened in ${OWNER}/${repoName}.`, [
+                ...paste,
                 ...uploadSteps(),
                 '<li><span>Wait until uploads finish, then click <b>Create</b>.</span></li>',
                 `<li><span>The repo's workflow saves <code>event.json</code>, puts files in <code>event/</code>, writes the README and closes the issue (about a minute). Errors are commented on the issue — edit it to re-run.</span></li>`,
@@ -1682,7 +1758,9 @@
         });
         $('save').addEventListener('click', e => {
             if (blocked(e, 'save')) return;
-            showNext($('save').href, 'Save on GitHub', `An issue opened in ${OWNER}/${repoName} with only what changed.`, [
+            const { url, paste } = openIssue(e, 'save');
+            showNext(url, 'Save on GitHub', `An issue opened in ${OWNER}/${repoName} with only what changed.`, [
+                ...paste,
                 ...uploadSteps(),
                 '<li><span>Click <b>Create</b>. The README and <code>event.json</code> update in about a minute.</span></li>',
             ]);
@@ -1735,10 +1813,11 @@
         document.addEventListener('focusout', e => {
             const id = { 'f-title': 'title', 'f-date': 'date', 'f-repo': 'repo', 'f-poster-url': 'poster' }[e.target.id];
             if (id) { touched.add(id); update(); }
+            if (mode === 'new' && ['f-title', 'f-event', 'f-date', 'f-repo'].includes(e.target.id)) checkName(true);
         });
         window.addEventListener('beforeunload', e => {
             if (clearDraftSoon) clearDraft();
-            if ($('publish-dialog').open && $('pub-done').disabled) e.preventDefault();   // mid-publish
+            if (publishing) e.preventDefault();
         });
 
         bind();

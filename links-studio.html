@@ -9,7 +9,7 @@
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <style>
         :root {
@@ -18,7 +18,7 @@
             --term-purple: #c084fc; --term-blue: #60a5fa;
             --bg-primary: #0a0e17; --bg-secondary: #0f1623; --bg-tertiary: #151d2e;
             --bg-card: #111827; --bg-elevated: #1e293b;
-            --text-primary: #e2e8f0; --text-secondary: #94a3b8; --text-muted: #64748b;
+            --text-primary: #e2e8f0; --text-secondary: #94a3b8; --text-muted: #8492a6;
             --border-default: #1e293b; --border-hover: #334155;
             --border-accent: rgba(74, 222, 128, 0.3);
             --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -237,7 +237,7 @@
                 </a>
                 <div class="nav-links">
                     <a href="studio.html">Content Studio</a>
-                    <a href="connect.html" target="_blank" rel="noopener" class="btn btn-primary btn-sm"><i class="fas fa-link"></i> /connect</a>
+                    <a href="connect.html" target="_blank" rel="noopener" class="btn btn-primary btn-sm"><i class="fas fa-link" aria-hidden="true"></i> /connect</a>
                 </div>
             </div>
         </div>
@@ -250,8 +250,8 @@
                 <h1>Links <span class="hl">Studio</span></h1>
                 <p>Edit your link-in-bio page, <a href="connect.html" target="_blank" rel="noopener">nomadicmehul.dev/connect</a>: profile, social icons and link sections. The preview on the right updates as you type.</p>
                 <div class="quick-links">
-                    <a class="btn btn-ghost btn-sm" href="studio.html"><i class="fas fa-microphone"></i> Speaking events</a>
-                    <a class="btn btn-ghost btn-sm" href="demo-studio.html"><i class="fas fa-code-branch"></i> Demo repos</a>
+                    <a class="btn btn-ghost btn-sm" href="studio.html"><i class="fas fa-microphone" aria-hidden="true"></i> Speaking events</a>
+                    <a class="btn btn-ghost btn-sm" href="demo-studio.html"><i class="fas fa-code-branch" aria-hidden="true"></i> Demo repos</a>
                 </div>
             </div>
         </section>
@@ -263,7 +263,7 @@
                 <button type="button" class="btn btn-primary btn-sm" id="connect-btn"></button>
             </div>
 
-            <div class="loading" id="loading"><i class="fas fa-circle-notch fa-spin"></i> loading links…</div>
+            <div class="loading" id="loading"><i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i> loading links…</div>
 
             <div class="studio" id="studio" hidden>
                 <form id="form" autocomplete="off" novalidate>
@@ -300,25 +300,25 @@
                     </section>
 
                     <section class="panel">
-                        <div class="panel-head"><span class="panel-num">03</span><h2>Links</h2><span class="hint">grouped in sections · <i class="fas fa-star" style="color:var(--term-amber)"></i> highlights a link</span></div>
+                        <div class="panel-head"><span class="panel-num">03</span><h2>Links</h2><span class="hint">grouped in sections · <i class="fas fa-star" aria-hidden="true" style="color:var(--term-amber)"></i> highlights a link</span></div>
                         <div class="sections" id="sections"></div>
-                        <div class="add-row"><button type="button" class="btn btn-dashed btn-sm" data-act="add-section"><i class="fas fa-plus"></i> Add section</button></div>
+                        <div class="add-row"><button type="button" class="btn btn-dashed btn-sm" data-act="add-section"><i class="fas fa-plus" aria-hidden="true"></i> Add section</button></div>
                     </section>
                 </form>
 
                 <aside class="side" id="side">
                     <div>
-                        <div class="side-label"><span>// live preview, as on /connect</span><a href="connect.html" target="_blank" rel="noopener">open live page <i class="fas fa-arrow-up-right-from-square"></i></a></div>
+                        <div class="side-label"><span>// live preview, as on /connect</span><a href="connect.html" target="_blank" rel="noopener">open live page <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
                         <div class="phone"><iframe id="preview" src="connect.html?preview" title="Preview of the connect page"></iframe></div>
                     </div>
                     <section class="panel">
                         <div class="status" id="status"><span class="dot"></span><span id="status-text"></span></div>
                         <ul class="checks" id="checks"></ul>
-                        <button type="button" class="btn btn-primary btn-lg" id="publish"><i class="fas fa-rocket"></i> Publish to site</button>
-                        <a class="btn btn-primary btn-lg" id="manual" href="https://github.com/nomadicmehul/nomadicmehul.github.io/edit/main/data/links.json" target="_blank" rel="noopener"><i class="fab fa-github"></i> Copy &amp; open on GitHub</a>
+                        <button type="button" class="btn btn-primary btn-lg" id="publish"><i class="fas fa-rocket" aria-hidden="true"></i> Publish to site</button>
+                        <a class="btn btn-primary btn-lg" id="manual" href="https://github.com/nomadicmehul/nomadicmehul.github.io/edit/main/data/links.json" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> Copy &amp; open on GitHub</a>
                         <div class="submit-row">
-                            <button type="button" class="btn btn-ghost btn-sm" id="copy"><i class="fas fa-copy"></i> Copy JSON</button>
-                            <button type="button" class="btn btn-ghost btn-sm" id="discard"><i class="fas fa-rotate-left"></i> Discard changes</button>
+                            <button type="button" class="btn btn-ghost btn-sm" id="copy"><i class="fas fa-copy" aria-hidden="true"></i> Copy JSON</button>
+                            <button type="button" class="btn btn-ghost btn-sm" id="discard"><i class="fas fa-rotate-left" aria-hidden="true"></i> Discard changes</button>
                         </div>
                         <div class="kbd" id="kbd">⌘/Ctrl + Enter to publish</div>
                         <details class="json"><summary>data/links.json</summary><pre id="json"></pre></details>
@@ -329,7 +329,7 @@
     </main>
 
     <dialog id="connect-dialog">
-        <h3><i class="fab fa-github" style="color:var(--term-green)"></i> Connect GitHub</h3>
+        <h3><i class="fab fa-github" aria-hidden="true" style="color:var(--term-green)"></i> Connect GitHub</h3>
         <p>With a token, the studio saves your links and deploys the site itself. It's the same token as the Content Studio and Demo Studio, kept only in this browser and only sent to api.github.com.</p>
         <ol class="steps">
             <li><span><a href="https://github.com/settings/tokens/new?scopes=public_repo&amp;description=Studios+%28nomadicmehul.dev%29" target="_blank" rel="noopener" style="color:var(--term-green);text-decoration:underline">Create a classic token</a> — <b>public_repo</b> is already ticked. Pick an expiry such as 90 days, then <b>Generate token</b>.</span></li>
@@ -340,12 +340,12 @@
         <div class="help" id="token-help"></div>
         <div class="dialog-actions">
             <button type="button" class="btn btn-ghost btn-sm" id="connect-cancel">Cancel</button>
-            <button type="button" class="btn btn-primary btn-sm" id="connect-save"><i class="fas fa-plug"></i> Connect</button>
+            <button type="button" class="btn btn-primary btn-sm" id="connect-save"><i class="fas fa-plug" aria-hidden="true"></i> Connect</button>
         </div>
     </dialog>
 
     <dialog id="manual-dialog">
-        <h3><i class="fab fa-github" style="color:var(--term-green)"></i> Finish on GitHub</h3>
+        <h3><i class="fab fa-github" aria-hidden="true" style="color:var(--term-green)"></i> Finish on GitHub</h3>
         <p>The new <b>links.json</b> is on your clipboard, and GitHub's editor opened in a new tab.</p>
         <ol class="steps">
             <li><span>In the editor, select everything (<kbd>⌘A</kbd> / <kbd>Ctrl A</kbd>) and paste (<kbd>⌘V</kbd> / <kbd>Ctrl V</kbd>).</span></li>
@@ -353,23 +353,23 @@
             <li><span>The site deploys by itself; <b>/connect</b> updates in about a minute.</span></li>
         </ol>
         <div class="dialog-actions">
-            <button type="button" class="btn btn-ghost btn-sm" id="manual-copy"><i class="fas fa-copy"></i> Copy again</button>
-            <button type="button" class="btn btn-primary btn-sm" id="manual-done"><i class="fas fa-check"></i> Done</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="manual-copy"><i class="fas fa-copy" aria-hidden="true"></i> Copy again</button>
+            <button type="button" class="btn btn-primary btn-sm" id="manual-done"><i class="fas fa-check" aria-hidden="true"></i> Done</button>
         </div>
     </dialog>
 
     <dialog id="publish-dialog">
-        <h3><i class="fas fa-rocket" style="color:var(--term-green)"></i> <span id="pub-title">Publishing</span></h3>
+        <h3><i class="fas fa-rocket" aria-hidden="true" style="color:var(--term-green)"></i> <span id="pub-title">Publishing</span></h3>
         <p id="pub-intro"></p>
         <ol class="progress" id="pub-steps"></ol>
         <div class="dialog-actions">
-            <a class="btn btn-ghost btn-sm" id="pub-view" href="connect.html" target="_blank" rel="noopener" hidden><i class="fas fa-up-right-from-square"></i> View /connect</a>
-            <button type="button" class="btn btn-primary btn-sm" id="pub-done" disabled><i class="fas fa-check"></i> Done</button>
+            <a class="btn btn-ghost btn-sm" id="pub-view" href="connect.html" target="_blank" rel="noopener" hidden><i class="fas fa-up-right-from-square" aria-hidden="true"></i> View /connect</a>
+            <button type="button" class="btn btn-primary btn-sm" id="pub-done" disabled><i class="fas fa-check" aria-hidden="true"></i> Done</button>
         </div>
     </dialog>
 
     <dialog id="icon-dialog">
-        <h3><i class="fas fa-icons" style="color:var(--term-green)"></i> Pick an icon</h3>
+        <h3><i class="fas fa-icons" aria-hidden="true" style="color:var(--term-green)"></i> Pick an icon</h3>
         <p>Or leave it on <b>Auto</b>: the icon follows the link (GitHub, YouTube, Spotify…).</p>
         <div class="icon-grid" id="icon-grid"></div>
         <label class="lbl" for="icon-custom">any Font Awesome 6 class</label>
@@ -378,7 +378,7 @@
             <button type="button" class="btn btn-primary btn-sm" id="icon-use">Use</button>
         </div>
         <div class="dialog-actions" style="margin-top:16px">
-            <a class="btn btn-ghost btn-sm" href="https://fontawesome.com/v6/search?o=r&amp;m=free" target="_blank" rel="noopener"><i class="fas fa-magnifying-glass"></i> Browse icons</a>
+            <a class="btn btn-ghost btn-sm" href="https://fontawesome.com/v6/search?o=r&amp;m=free" target="_blank" rel="noopener"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Browse icons</a>
             <button type="button" class="btn btn-ghost btn-sm" id="icon-cancel">Cancel</button>
         </div>
     </dialog>
@@ -404,6 +404,18 @@
         // What connect.html's safeUrl() accepts, a bit stricter (a domain after https://, an address after mailto:)
         const URL_OK = /^(https?:\/\/[^\s/]+\.[^\s]+|mailto:[^\s@]+@\S+|assets\/\S+|[\w-]+\.html(#[\w-]*)?)$/i;
         const ICON_OK = /^(fa[sbr]|fa-(solid|brands|regular)) fa-[a-z0-9-]+$/;
+        const PAGES = ['index', 'speaking', 'projects', 'blog', 'connect'];   // the site's pages a link can open (optionally with #anchor)
+        const pageOf = url => (url.match(/^([\w-]+)\.html(#[\w-]*)?$/i) || [])[1];   // Pages paths are case-sensitive
+
+        // assets/… paths are checked against the site (HEAD request): path → true, false (missing), null (couldn't tell) or a pending Promise
+        const assetState = {};
+        const assetPaths = () => [state.profile.avatar, ...state.socials.map(s => s.url), ...state.sections.flatMap(s => s.links.map(l => l.url || ''))]
+            .map(u => u.trim()).filter(u => /^assets\/\S+$/.test(u));
+        function checkAssets() {   // resolves once every path is known; each path is requested once
+            return Promise.all([...new Set(assetPaths())].map(path => path in assetState ? assetState[path]
+                : (assetState[path] = fetch(encodeURI(path), { method: 'HEAD', cache: 'no-store' }).then(r => r.status === 404 ? false : r.ok || null, () => null)
+                    .then(ok => { assetState[path] = ok; changed(); return ok; }))));
+        }
 
         // Same list as BRANDS in connect.html (keep in sync): the icon a link gets when it has none
         const BRANDS = [
@@ -451,27 +463,34 @@
         let state = null;          // what's being edited
         let liveText = '';         // links.json exactly as loaded (to spot changes made on GitHub meanwhile)
         let liveOut = '';          // serialize() of the loaded file: "no changes" means output === liveOut
+        let liveFrom = '';         // where liveText came from: 'github' (contents API) or 'site' (the deployed copy)
         let showAll = false;       // after a publish attempt, show every error, not only touched rows
         const touched = new Set();
 
         // ---------- model ----------
         const str = v => typeof v === 'string' ? v : '';
+        const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+        // keys this page doesn't edit (added by hand in the file) ride along in `extra` and are written back unchanged
+        const extraOf = (o, known) => Object.fromEntries(Object.entries(o).filter(([k]) => !known.includes(k)));
         function normalize(d) {
-            d = d && typeof d === 'object' ? d : {};
-            const p = d.profile || {};
+            d = obj(d);
+            const p = obj(d.profile);
             return {
-                profile: { name: str(p.name), handle: str(p.handle), tagline: str(p.tagline), bio: str(p.bio), avatar: str(p.avatar) },
-                socials: (Array.isArray(d.socials) ? d.socials : []).map(s => ({ label: str(s.label), url: str(s.url), icon: str(s.icon), hidden: !!s.hidden })),
-                sections: (Array.isArray(d.sections) ? d.sections : []).map(s => ({
+                profile: { name: str(p.name), handle: str(p.handle), tagline: str(p.tagline), bio: str(p.bio), avatar: str(p.avatar), extra: extraOf(p, ['name', 'handle', 'tagline', 'bio', 'avatar']) },
+                socials: (Array.isArray(d.socials) ? d.socials : []).map(obj).map(s => ({ label: str(s.label), url: str(s.url), icon: str(s.icon), hidden: !!s.hidden, extra: extraOf(s, ['label', 'url', 'icon', 'hidden']) })),
+                sections: (Array.isArray(d.sections) ? d.sections : []).map(obj).map(s => ({
                     title: str(s.title),
-                    links: (Array.isArray(s.links) ? s.links : []).map(l => l.auto ? { auto: String(l.auto) }
-                        : { label: str(l.label), description: str(l.description), url: str(l.url), icon: str(l.icon), highlight: !!l.highlight, hidden: !!l.hidden }),
+                    links: (Array.isArray(s.links) ? s.links : []).map(obj).map(l => l.auto ? { auto: String(l.auto), hidden: !!l.hidden, extra: extraOf(l, ['auto', 'hidden']) }
+                        : { label: str(l.label), description: str(l.description), url: str(l.url), icon: str(l.icon), highlight: !!l.highlight, hidden: !!l.hidden, extra: extraOf(l, ['label', 'description', 'url', 'icon', 'highlight', 'hidden']) }),
+                    extra: extraOf(s, ['title', 'links']),
                 })),
+                extra: extraOf(d, ['profile', 'socials', 'sections']),
             };
         }
         // The JSON written to data/links.json: empty optional fields left out, keys in the file's order
         function serialize(s) {
             const t = v => v.trim();
+            const withExtra = (o, x) => { for (const [k, v] of Object.entries(x.extra || {})) if (!(k in o)) o[k] = v; return o; };   // unknown keys after ours
             const profile = { name: t(s.profile.name) };
             for (const k of ['handle', 'tagline', 'bio', 'avatar']) if (t(s.profile[k])) profile[k] = t(s.profile[k]);
             const item = (x, withDesc) => {
@@ -481,13 +500,14 @@
                 if (t(x.icon)) o.icon = t(x.icon);
                 if (x.highlight) o.highlight = true;
                 if (x.hidden) o.hidden = true;
-                return o;
+                return withExtra(o, x);
             };
-            const out = {
-                profile,
+            const auto = l => withExtra(l.hidden ? { auto: l.auto, hidden: true } : { auto: l.auto }, l);
+            const out = withExtra({
+                profile: withExtra(profile, s.profile),
                 socials: s.socials.map(x => item(x, false)),
-                sections: s.sections.map(sec => ({ title: t(sec.title), links: sec.links.map(l => l.auto ? { auto: l.auto } : item(l, true)) })),
-            };
+                sections: s.sections.map(sec => withExtra({ title: t(sec.title), links: sec.links.map(l => l.auto ? auto(l) : item(l, true)) }, sec)),
+            }, s);
             return JSON.stringify(out, null, 2) + '\n';   // same bytes as Python json.dumps(indent=2, ensure_ascii=False)
         }
         const getPath = path => path.split('.').reduce((o, k) => o?.[k], state);
@@ -509,23 +529,30 @@
             } catch (_) {}
             TOKEN = token;
         }
+        // invalid: the token itself is wrong (expired, someone else's, missing scope), not a network or GitHub hiccup
+        const tokenError = (msg, invalid) => Object.assign(new Error(msg), { invalid });
         async function verifyToken(token) {
-            const res = await fetch(API + '/user', { headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}` } });
-            if (res.status === 401) throw new Error("GitHub didn't accept this token — check it was copied completely and hasn't expired.");
-            if (!res.ok) throw new Error(`GitHub answered HTTP ${res.status}.`);
+            const res = await fetch(API + '/user', { headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}` }, cache: 'no-store' });
+            if (res.status === 401) throw tokenError("GitHub didn't accept this token — check it was copied completely and hasn't expired.", true);
+            if (!res.ok) throw tokenError(`GitHub answered HTTP ${res.status}.`, false);
             const user = await res.json();
-            if (user.login.toLowerCase() !== OWNER) throw new Error(`This token belongs to ${user.login}, not ${OWNER}.`);
-            const scopes = res.headers.get('x-oauth-scopes');
-            if (scopes !== null && !/\b(public_)?repo\b/.test(scopes)) throw new Error('The token needs the public_repo scope.');
-            EXTRA = scopes === null ? '' : scopes.split(',').map(x => x.trim()).filter(x => x && x !== 'public_repo').join(', ');
+            if (user.login.toLowerCase() !== OWNER) throw tokenError(`This token belongs to ${user.login}, not ${OWNER}.`, true);
+            const header = res.headers.get('x-oauth-scopes');   // only classic tokens send this
+            const scopes = header === null ? null : header.split(',').map(x => x.trim()).filter(Boolean);
+            if (scopes && !scopes.includes('public_repo') && !scopes.includes('repo')) throw tokenError('The token needs the public_repo scope.', true);
+            EXTRA = scopes ? scopes.filter(x => x !== 'public_repo').join(', ') : '';
             return user.login;
         }
         async function call(method, path, body) {
             const res = await fetch(API + path, { method, headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${TOKEN}`, 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' }, body: body && JSON.stringify(body), cache: 'no-store' });
             const data = res.status === 204 ? null : await res.json().catch(() => null);
-            if (!res.ok) throw new Error(`${data?.message || res.statusText} (HTTP ${res.status})`);
+            if (!res.ok) throw Object.assign(new Error(`${data?.message || res.statusText} (HTTP ${res.status})`), { status: res.status });
             return data;
         }
+        // an error whose message is HTML built here (links), never text from GitHub or the user
+        const htmlError = html => Object.assign(new Error(html), { html: true });
+        // links.json on main, straight from GitHub: the deployed copy lags behind (or stays old if a deploy failed)
+        const fetchLive = () => call('GET', `/repos/${REPO}/contents/${FILE}?ref=main`).then(cur => ({ text: b64decode(cur.content), sha: cur.sha }));
         const connected = () => !!TOKEN;
         function renderConnect() {
             const on = connected();
@@ -534,7 +561,7 @@
                 ? (EXTRA ? `<b style="color:var(--term-amber)">⚠ This token can also: ${esc(EXTRA)}.</b> Create one with only <b>public_repo</b> to limit the damage if it ever leaks. ` : '')
                   + `<b>Connected as ${esc(LOGIN || OWNER)}.</b> <b>Publish to site</b> saves and deploys in one step. <a href="https://github.com/settings/tokens" target="_blank" rel="noopener" style="text-decoration:underline">Manage or revoke the token</a>`
                 : '<b>Publish in one click?</b> Connect GitHub with the same token as the Content Studio. Without it, you paste the result into GitHub\'s editor.';
-            $('connect-btn').innerHTML = on ? '<i class="fas fa-plug-circle-xmark"></i> Disconnect' : '<i class="fas fa-plug"></i> Connect GitHub';
+            $('connect-btn').innerHTML = on ? '<i class="fas fa-plug-circle-xmark" aria-hidden="true"></i> Disconnect' : '<i class="fas fa-plug" aria-hidden="true"></i> Connect GitHub';
             $('connect-btn').className = 'btn btn-sm ' + (on ? 'btn-ghost' : 'btn-primary');
             $('publish').hidden = !on; $('manual').hidden = on; $('kbd').hidden = !on;
         }
@@ -546,42 +573,76 @@
         $('connect-save').addEventListener('click', async () => {
             const token = $('token-input').value.trim();
             if (!token) { $('token-help').textContent = 'Paste the token first.'; return; }
-            $('token-help').className = 'help'; $('token-help').innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> checking…';
+            $('token-help').className = 'help'; $('token-help').innerHTML = '<i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i> checking…';
             try {
                 LOGIN = await verifyToken(token);
                 storeToken(token, $('token-remember').checked);
                 $('connect-dialog').close(); renderConnect(); toast(`Connected as ${LOGIN}`);
+                if (liveFrom !== 'github') useGitHubBase();
             } catch (e) { $('token-help').className = 'help err'; $('token-help').textContent = e.message; }
         });
         $('token-input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('connect-save').click(); } });
 
         // ---------- load ----------
         async function load() {
+            loadToken();
+            let text = null;
+            // connected: start from GitHub's copy, so a deploy that's still running (or failed) doesn't block publishing
+            if (TOKEN) try { text = (await fetchLive()).text; liveFrom = 'github'; } catch (_) {}
             try {
-                const res = await fetch(FILE, { cache: 'no-cache' });
-                if (!res.ok) throw new Error();
-                liveText = await res.text();
-                state = normalize(JSON.parse(liveText));
+                if (text === null) {
+                    const res = await fetch(FILE, { cache: 'no-cache' });
+                    if (!res.ok) throw new Error();
+                    text = await res.text(); liveFrom = 'site';
+                }
+                state = normalize(JSON.parse(text));
             } catch (_) {
-                $('loading').innerHTML = '<i class="fas fa-triangle-exclamation"></i> Couldn\'t load data/links.json — serve the site over HTTP (python3 -m http.server).';
+                $('loading').innerHTML = '<i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Couldn\'t load data/links.json — serve the site over HTTP (python3 -m http.server).';
                 return;
             }
+            liveText = text;
             liveOut = serialize(state);
-            let draft = null;
-            try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch (_) {}
-            if (draft && typeof draft === 'object') {
-                const d = normalize(draft);
-                if (serialize(d) !== liveOut) { state = d; setTimeout(() => toast('Restored your unsaved changes — “Discard changes” goes back to the live version'), 300); }
-            }
-            loadToken();
-            if (TOKEN) verifyToken(TOKEN).then(l => { LOGIN = l; renderConnect(); }).catch(() => { storeToken(null); renderConnect(); toast('Your saved GitHub token stopped working — connect again'); });
+            restoreDraft();
+            if (TOKEN) verifyToken(TOKEN).then(l => { LOGIN = l; renderConnect(); }).catch(e => {
+                if (!e.invalid) { toast("Couldn't verify the GitHub token right now — it's kept; publishing will say if it fails"); return; }
+                storeToken(null); renderConnect(); toast('Your saved GitHub token stopped working — connect again');
+            });
             renderConnect();
             $('loading').hidden = true; $('studio').hidden = false;
             renderAll();
+            checkAssets();
+        }
+
+        // A draft is { base: the links.json text it started from, output }. If links.json changed since then
+        // (published from here, another device or GitHub), publishing the draft would undo that: ask first.
+        function restoreDraft() {
+            let draft = null, d = null;
+            try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch (_) {}
+            if (!draft || typeof draft !== 'object') return;
+            const old = typeof draft.output !== 'string';   // saved before drafts had a base: just the JSON
+            try { d = normalize(old ? draft : JSON.parse(draft.output)); } catch (_) { return; }
+            if (serialize(d) === liveOut) return;
+            if ((old || draft.base !== liveText) && !confirm('links.json has changed since you started your unsaved draft.\n\nOK — keep the draft. Check it before publishing: it would undo those newer changes.\nCancel — discard the draft and edit the current version.')) {
+                try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+                return;
+            }
+            state = d;
+            setTimeout(() => toast('Restored your unsaved changes — “Discard changes” goes back to the live version'), 300);
+        }
+
+        // connected after the page loaded the deployed copy: use GitHub's copy as the base, unless you've started editing
+        async function useGitHubBase() {
+            let live;
+            try { live = await fetchLive(); } catch (_) { return; }
+            if (live.text === liveText) { liveFrom = 'github'; return; }
+            if (output !== liveOut) { toast('links.json on GitHub is newer than the copy you started from — Publish will ask you to reload'); return; }
+            try { state = normalize(JSON.parse(live.text)); } catch (_) { return; }
+            liveText = live.text; liveOut = serialize(state); liveFrom = 'github';
+            touched.clear(); renderAll(); checkAssets(); toast('Loaded the latest links.json from GitHub');
         }
 
         // ---------- editor ----------
-        const actBtn = (act, path, icon, label, extra = '') => `<button type="button" class="icon-btn ${extra}" data-act="${act}" data-path="${path}" title="${label}" aria-label="${label}"><i class="fas ${icon}"></i></button>`;
+        const actBtn = (act, path, icon, label, extra = '') => `<button type="button" class="icon-btn ${extra}" data-act="${act}" data-path="${path}" title="${label}" aria-label="${label}"><i class="fas ${icon}" aria-hidden="true"></i></button>`;
 
         function renderProfile() {
             for (const k of ['name', 'handle', 'tagline', 'bio', 'avatar']) $('p-' + k).value = state.profile[k];
@@ -621,10 +682,10 @@
                         + actBtn('down', p, 'fa-arrow-down', 'Move down').replace('>', last ? ' disabled>' : '>');
             if (l.auto) {
                 const a = AUTOS[l.auto] || { name: l.auto, icon: 'fas fa-question', about: 'Unknown auto card.' };
-                return `<div class="item auto" data-row="${p}">
+                return `<div class="item auto ${l.hidden ? 'off' : ''}" data-row="${p}">
                     <span class="item-icon" aria-hidden="true"><i class="${a.icon}"></i></span>
-                    <div class="item-body"><b><i class="fas fa-wand-magic-sparkles" style="color:var(--term-amber);font-size:.8em"></i> ${esc(a.name)} <span class="muted">· auto</span></b><span class="muted">${esc(a.about)}</span></div>
-                    <div class="item-actions"><span></span>${moves}<span></span><span></span>${actBtn('del', p, 'fa-trash', 'Remove', 'del')}</div>
+                    <div class="item-body"><b><i class="fas fa-wand-magic-sparkles" aria-hidden="true" style="color:var(--term-amber);font-size:.8em"></i> ${esc(a.name)} <span class="muted">· auto${l.hidden ? ' · hidden' : ''}</span></b><span class="muted">${esc(a.about)}</span></div>
+                    <div class="item-actions"><span></span>${moves}${actBtn('hide', p, l.hidden ? 'fa-eye-slash' : 'fa-eye', l.hidden ? 'Hidden — click to show' : 'Shown — click to hide', 'eye' + (l.hidden ? ' on' : ''))}<span></span>${actBtn('del', p, 'fa-trash', 'Remove', 'del')}</div>
                 </div>`;
             }
             return `<div class="item ${l.hidden || !l.url.trim() ? 'off' : ''} ${l.highlight ? 'hl' : ''}" data-row="${p}">
@@ -665,8 +726,8 @@
                     </div>
                     <div class="items">${rows || '<div class="sec-empty">Empty — sections without links aren\'t shown.</div>'}</div>
                     <div class="add-row">
-                        <button type="button" class="btn btn-dashed btn-sm" data-act="add-link" data-path="${p}"><i class="fas fa-plus"></i> Link</button>
-                        ${Object.entries(AUTOS).map(([k, a]) => `<button type="button" class="chip ${used.has(k) ? 'have' : ''}" data-act="add-auto" data-auto="${k}" data-path="${p}" title="${esc(a.about)}"><i class="fas fa-wand-magic-sparkles"></i> ${esc(a.name)}</button>`).join('')}
+                        <button type="button" class="btn btn-dashed btn-sm" data-act="add-link" data-path="${p}"><i class="fas fa-plus" aria-hidden="true"></i> Link</button>
+                        ${Object.entries(AUTOS).map(([k, a]) => `<button type="button" class="chip ${used.has(k) ? 'have' : ''}" data-act="add-auto" data-auto="${k}" data-path="${p}" title="${esc(a.about)}"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> ${esc(a.name)}</button>`).join('')}
                     </div>
                 </div>`;
             }).join('') || '<div class="sec-empty">No sections yet.</div>';
@@ -680,11 +741,14 @@
             if (!state.profile.name.trim()) errs.push({ row: 'profile.name', field: 'profile.name', msg: 'Your name is required', where: 'Profile' });
             const av = state.profile.avatar.trim();
             if (av && !/^(https:\/\/\S+|assets\/\S+)$/.test(av)) errs.push({ row: 'profile.avatar', field: 'profile.avatar', msg: 'Photo must be https://… or assets/…', where: 'Profile' });
+            else if (assetState[av] === false) errs.push({ row: 'profile.avatar', field: 'profile.avatar', msg: `${av} isn't on the site`, where: 'Profile' });
             const checkItem = (item, p, where) => {
                 const url = item.url.trim();
                 if (!item.label.trim()) errs.push({ row: p, field: `${p}.label`, msg: 'Needs a name', where });
                 if (url && PREFIXES.has(url.toLowerCase())) errs.push({ row: p, field: `${p}.url`, msg: 'Finish the link (add your username)', where });
                 else if (url && !URL_OK.test(url)) errs.push({ row: p, field: `${p}.url`, msg: 'Link must start with https://, mailto:, assets/ or be a page like speaking.html', where });
+                else if (pageOf(url) && !PAGES.includes(pageOf(url))) errs.push({ row: p, field: `${p}.url`, msg: `No such page — use ${PAGES.map(x => x + '.html').join(', ')}`, where });
+                else if (assetState[url] === false) errs.push({ row: p, field: `${p}.url`, msg: `${url} isn't on the site — check the path`, where });
                 if (item.icon.trim() && !ICON_OK.test(item.icon.trim())) errs.push({ row: p, field: null, msg: 'Icon must look like "fas fa-rocket"', where });
             };
             state.socials.forEach((s, i) => checkItem(s, `socials.${i}`, `Social · ${s.label || '#' + (i + 1)}`));
@@ -707,8 +771,8 @@
             // rows without a url: say they're hidden for now
             document.querySelectorAll('[data-note]').forEach(el => {
                 const item = getPath(el.dataset.note);
-                if (item && !item.auto && !item.url.trim()) { el.className = 'note info'; el.innerHTML = '<i class="fas fa-eye-slash"></i>not shown until it has a link'; }
-                else if (item?.hidden) { el.className = 'note info'; el.innerHTML = '<i class="fas fa-eye-slash"></i>hidden'; }
+                if (item && !item.auto && !item.url.trim()) { el.className = 'note info'; el.innerHTML = '<i class="fas fa-eye-slash" aria-hidden="true"></i>not shown until it has a link'; }
+                else if (item?.hidden) { el.className = 'note info'; el.innerHTML = '<i class="fas fa-eye-slash" aria-hidden="true"></i>hidden'; }
             });
             for (const e of shown) {
                 if (e.field) document.querySelector(`[data-path="${e.field}"]`)?.classList.add('invalid');
@@ -721,14 +785,14 @@
             $('status-text').textContent = dirty ? 'unsaved changes' : 'no changes — same as the live page';
             const visible = state.socials.filter(s => s.url.trim() && !s.hidden).length;
             const links = state.sections.flatMap(s => s.links);
-            const shownLinks = links.filter(l => l.auto || (l.url.trim() && !l.hidden)).length;
+            const shownLinks = links.filter(l => !l.hidden && (l.auto || l.url.trim())).length;
             const parked = [...state.socials, ...links.filter(l => !l.auto)].filter(x => !x.url.trim()).length;
             const checks = [];
-            if (errs.length) errs.slice(0, 6).forEach((e, k) => checks.push(`<li class="err"><i class="fas fa-xmark"></i><button type="button" data-goto="${k}">${esc(e.where)}: ${esc(e.msg)}</button></li>`));
-            if (errs.length > 6) checks.push(`<li class="err"><i class="fas fa-xmark"></i>…and ${errs.length - 6} more</li>`);
-            if (!errs.length) checks.push('<li class="ok"><i class="fas fa-check"></i>Everything looks good</li>');
-            checks.push(`<li class="ok"><i class="fas fa-eye"></i>${visible} social icon${visible === 1 ? '' : 's'} and ${shownLinks} link${shownLinks === 1 ? '' : 's'} shown</li>`);
-            if (parked) checks.push(`<li class="warn"><i class="fas fa-eye-slash"></i>${parked} waiting for a link (not shown yet)</li>`);
+            if (errs.length) errs.slice(0, 6).forEach((e, k) => checks.push(`<li class="err"><i class="fas fa-xmark" aria-hidden="true"></i><button type="button" data-goto="${k}">${esc(e.where)}: ${esc(e.msg)}</button></li>`));
+            if (errs.length > 6) checks.push(`<li class="err"><i class="fas fa-xmark" aria-hidden="true"></i>…and ${errs.length - 6} more</li>`);
+            if (!errs.length) checks.push('<li class="ok"><i class="fas fa-check" aria-hidden="true"></i>Everything looks good</li>');
+            checks.push(`<li class="ok"><i class="fas fa-eye" aria-hidden="true"></i>${visible} social icon${visible === 1 ? '' : 's'} and ${shownLinks} link${shownLinks === 1 ? '' : 's'} shown</li>`);
+            if (parked) checks.push(`<li class="warn"><i class="fas fa-eye-slash" aria-hidden="true"></i>${parked} waiting for a link (not shown yet)</li>`);
             $('checks').innerHTML = checks.join('');
             $('checks').onclick = e => {
                 const b = e.target.closest('[data-goto]'); if (!b) return;
@@ -744,7 +808,7 @@
             $('discard').disabled = !dirty;
             $('json').textContent = output;
 
-            try { dirty ? localStorage.setItem(DRAFT_KEY, output) : localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+            try { dirty ? localStorage.setItem(DRAFT_KEY, JSON.stringify({ base: liveText, output })) : localStorage.removeItem(DRAFT_KEY); } catch (_) {}
             clearTimeout(previewTimer); previewTimer = setTimeout(sendPreview, 120);
             return errs;
         }
@@ -772,6 +836,7 @@
             const path = e.target.dataset?.path; if (!path) return;
             touched.add(path.startsWith('profile.') ? path : path.replace(/\.(label|url|description|title)$/, ''));
             changed();
+            if (/(\.url|avatar)$/.test(path)) checkAssets();   // a new assets/… path: does the file exist?
         });
         $('form').addEventListener('submit', e => e.preventDefault());
 
@@ -866,7 +931,7 @@
 
         // ---------- publish ----------
         function progress(steps) {
-            $('pub-steps').innerHTML = steps.map(s => `<li class="${s.state}"><i class="fas fa-${{ wait: 'circle', run: 'circle-notch fa-spin', ok: 'check', err: 'xmark' }[s.state]}"></i><span>${s.text}${s.note ? `<small>${s.note}</small>` : ''}</span></li>`).join('');
+            $('pub-steps').innerHTML = steps.map(s => `<li class="${s.state}"><i class="fas fa-${{ wait: 'circle', run: 'circle-notch fa-spin', ok: 'check', err: 'xmark' }[s.state]}" aria-hidden="true"></i><span>${s.text}${s.note ? `<small>${s.note}</small>` : ''}</span></li>`).join('');
         }
         const b64encode = text => { const bytes = new TextEncoder().encode(text); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(bin); };
         const b64decode = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), c => c.charCodeAt(0)));
@@ -876,9 +941,14 @@
             showAll = true; changed(); toast(btn.dataset.why); return true;
         }
 
+        let publishing = false;
         async function publish() {
-            if (blockedWhy($('publish'))) return;
+            if (publishing || blockedWhy($('publish'))) return;
+            publishing = true;
+            await checkAssets();   // assets/… files that don't exist on the site show up as errors
+            if (blockedWhy($('publish'))) { publishing = false; return; }
             const text = output;
+            let commitLink = '';
             const steps = [
                 { text: 'Check links.json on GitHub', state: 'wait' },
                 { text: 'Save your links', state: 'wait' },
@@ -893,47 +963,59 @@
             progress(steps); $('publish-dialog').showModal();
             try {
                 run();
-                const cur = await call('GET', `/repos/${REPO}/contents/${FILE}?ref=main`);
-                if (b64decode(cur.content) !== liveText)
-                    throw new Error('links.json was changed on GitHub after this page loaded. Reload the page (your edits are kept as a draft, so re-check them against the new version) and publish again.');
+                const cur = await fetchLive();
+                if (cur.text !== liveText)
+                    throw new Error('links.json was changed on GitHub after this page loaded, so nothing was saved. Reload the page: it loads the new version and asks whether to keep your draft (re-check it against the new version before publishing again).');
                 ok();
 
                 run();
                 const res = await call('PUT', `/repos/${REPO}/contents/${FILE}`, { message: 'data: update connect page links', content: b64encode(text), sha: cur.sha, branch: 'main' });
                 const c = res.commit;
-                liveText = text; liveOut = text;
+                liveText = text; liveOut = text; liveFrom = 'github';
                 try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
                 changed();
-                ok(`<a href="https://github.com/${REPO}/commit/${c.sha}" target="_blank" rel="noopener">commit ${c.sha.slice(0, 7)}</a>`);
+                commitLink = `<a href="https://github.com/${REPO}/commit/${c.sha}" target="_blank" rel="noopener">commit ${c.sha.slice(0, 7)}</a>`;
+                ok(commitLink);
 
                 run('GitHub Pages is building it');
                 const since = Date.parse(c.committer?.date || new Date().toISOString()) - 5000;
-                let live = null, failed = null;
+                let live = null, failed = null, lastErr = null;
                 for (let n = 0; n < 70 && !live && !failed; n++) {
                     await sleep(n < 4 ? 4000 : 6000);
-                    const runs = (await call('GET', `/repos/${REPO}/actions/workflows/deploy.yml/runs?branch=main&per_page=10`)).workflow_runs || [];
+                    let runs;
+                    try { runs = (await call('GET', `/repos/${REPO}/actions/workflows/deploy.yml/runs?branch=main&per_page=10`)).workflow_runs || []; lastErr = null; }
+                    catch (e) { lastErr = e; steps[i].note = `couldn't check the deploy (${esc(e.message)}) — trying again`; progress(steps); continue; }
                     const ours = runs.filter(r => Date.parse(r.created_at) >= since);
                     live = ours.find(r => r.conclusion === 'success');
                     const newest = ours[0];
                     if (!live && newest?.status === 'completed' && !['success', 'cancelled'].includes(newest.conclusion)) failed = newest;
                     if (ours.length) { steps[i].note = `GitHub Pages is building it · ${newest.status.replace('_', ' ')}`; progress(steps); }
                 }
-                if (failed) throw new Error(`the deploy failed — <a href="${esc(failed.html_url)}" target="_blank" rel="noopener">see the log</a>; your links are saved`);
-                if (!live) throw new Error(`still deploying — <a href="https://github.com/${REPO}/actions" target="_blank" rel="noopener">check Actions</a>; your links are saved`);
+                if (failed) throw htmlError(`the deploy failed — <a href="${esc(failed.html_url)}" target="_blank" rel="noopener">see the log</a>`);
+                if (!live) throw htmlError(`${lastErr ? "couldn't get the deploy status from GitHub" : 'still deploying'} — <a href="https://github.com/${REPO}/actions" target="_blank" rel="noopener">check Actions</a>`);
                 ok('live now (refresh /connect if it still shows the old version)');
                 $('pub-title').textContent = 'Links published';
                 $('pub-intro').textContent = 'nomadicmehul.dev/connect shows your changes.';
                 $('pub-view').hidden = false;
             } catch (e) {
-                steps[i].state = 'err'; steps[i].note = /<a /.test(e.message) ? e.message : esc(e.message); progress(steps);
-                $('pub-title').textContent = 'Something went wrong';
-                $('pub-intro').textContent = i < 1 ? 'Nothing was changed.' : '';
+                steps[i].state = 'err'; steps[i].note = e.html ? e.message : esc(e.message); progress(steps);
+                if (commitLink) {   // the commit is on main; only the deploy status is unknown or failed
+                    $('pub-title').textContent = 'Saved — check the deploy';
+                    $('pub-intro').innerHTML = `Your links are saved on GitHub (${commitLink}); only the deploy needs a look.`;
+                } else {
+                    $('pub-title').textContent = 'Something went wrong';
+                    $('pub-intro').textContent = 'Nothing was changed.';
+                }
             }
+            publishing = false;
             $('pub-done').disabled = false;
         }
         $('publish').addEventListener('click', publish);
+        // Esc can't close the dialog while publishing
+        $('publish-dialog').addEventListener('cancel', e => { if (publishing) e.preventDefault(); });
+        $('publish-dialog').addEventListener('close', () => { if (publishing) $('publish-dialog').showModal(); });   // closed anyway (repeated Esc)
         $('pub-done').addEventListener('click', () => $('publish-dialog').close());
-        window.addEventListener('beforeunload', e => { if ($('publish-dialog').open && $('pub-done').disabled) e.preventDefault(); });
+        window.addEventListener('beforeunload', e => { if (publishing) e.preventDefault(); });
 
         // without a token: copy the JSON, open GitHub's editor
         async function copyJson(msg) {
