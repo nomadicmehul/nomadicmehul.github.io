@@ -99,6 +99,7 @@
         /* Fields */
         .field { margin-bottom: 16px; }
         .field:last-child { margin-bottom: 0; }
+        #repo-new .field:last-child, #repo-edit .field:last-child { margin-bottom: 16px; }   /* the description field follows them */
         .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         label.lbl { display: block; font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 6px; }
         label.lbl .req { color: var(--term-red); }
@@ -336,6 +337,21 @@
         .seg button { border: none; background: var(--bg-secondary); padding: 8px 14px; cursor: pointer; font-size: 0.85rem; color: var(--text-secondary); display: inline-flex; gap: 6px; align-items: center; }
         .seg button[aria-pressed="true"] { background: rgba(74,222,128,.14); color: var(--term-green); }
         .seg button:disabled { opacity: .45; cursor: not-allowed; }
+        .repo-fixed { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .repo-link { display: inline-flex; align-items: center; gap: 0; min-width: 0; max-width: 100%; padding: 10px 12px; border: 1px solid var(--border-hover); border-radius: 8px; background: var(--bg-tertiary); font-family: var(--font-mono); font-size: 0.88rem; overflow-wrap: anywhere; }
+        .repo-link .prefix-t { color: var(--text-muted); }
+        .repo-link b { color: var(--text-primary); font-weight: 500; }
+        .repo-link i { margin-left: 8px; font-size: 0.75rem; color: var(--text-muted); }
+        .repo-link:hover { border-color: var(--term-green); } .repo-link:hover b, .repo-link:hover i { color: var(--term-green); }
+        .vis-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border-hover); color: var(--text-secondary); }
+        .vis-pill.private { color: var(--term-amber); border-color: rgba(251,191,36,.35); }
+        .desc-box { font-size: 0.85rem; color: var(--text-secondary); background: var(--bg-secondary); border: 1px dashed var(--border-hover); border-radius: 8px; padding: 10px 12px; overflow-wrap: anywhere; }
+        .desc-box .was { display: block; color: var(--text-muted); text-decoration: line-through; margin-bottom: 4px; }
+        .desc-box .now { display: block; color: var(--text-primary); }
+        .desc-box .now::before { content: '→ '; color: var(--term-green); }
+        .desc-box .empty { color: var(--text-muted); font-style: italic; }
+        #desc-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+        @media (max-width: 640px) { .repo-link .prefix-t { display: none; } }
 
         .media { display: flex; gap: 14px; align-items: flex-start; }
         .thumb {
@@ -491,7 +507,6 @@
                         </div>
                         <div class="editing" id="editing" hidden>
                             <div class="what"><b id="editing-title"></b><span id="editing-meta"></span></div>
-                            <a class="btn btn-ghost btn-sm" id="open-repo" target="_blank" rel="noopener" href="#"><i class="fab fa-github" aria-hidden="true"></i> Open</a>
                             <button type="button" class="btn btn-ghost btn-sm" id="change-repo"><i class="fas fa-arrow-right-arrow-left" aria-hidden="true"></i> Change</button>
                         </div>
                         <div class="help warn" id="picker-note"></div>
@@ -596,19 +611,43 @@
                         </section>
 
                         <section class="panel" id="repo-panel">
-                            <div class="panel-head"><span class="panel-num">06</span><h2>Repository</h2></div>
-                            <div class="field">
-                                <label class="lbl" for="f-repo">--name <span class="req">*</span></label>
-                                <div class="repo-name"><span class="prefix">github.com/nomadicmehul/</span><input class="input" id="f-repo" maxlength="100" spellcheck="false" placeholder="kubecon-europe-2027-claude-agents"></div>
-                                <div class="help" id="h-repo"></div>
-                            </div>
-                            <div class="field">
-                                <label class="lbl">--visibility</label>
-                                <div class="seg" id="visibility">
-                                    <button type="button" data-v="public" aria-pressed="true"><i class="fas fa-globe" aria-hidden="true"></i> Public</button>
-                                    <button type="button" data-v="private" aria-pressed="false"><i class="fas fa-lock" aria-hidden="true"></i> Private</button>
+                            <div class="panel-head"><span class="panel-num">06</span><h2>Repository</h2><span class="hint" id="repo-hint"></span></div>
+                            <!-- New demo repo: choose the name and visibility -->
+                            <div id="repo-new">
+                                <div class="field">
+                                    <label class="lbl" for="f-repo">--name <span class="req">*</span></label>
+                                    <div class="repo-name"><span class="prefix">github.com/nomadicmehul/</span><input class="input" id="f-repo" maxlength="100" spellcheck="false" placeholder="kubecon-europe-2027-claude-agents"></div>
+                                    <div class="help" id="h-repo"></div>
                                 </div>
-                                <div class="help" id="h-visibility"></div>
+                                <div class="field">
+                                    <label class="lbl">--visibility</label>
+                                    <div class="seg" id="visibility">
+                                        <button type="button" data-v="public" aria-pressed="true"><i class="fas fa-globe" aria-hidden="true"></i> Public</button>
+                                        <button type="button" data-v="private" aria-pressed="false"><i class="fas fa-lock" aria-hidden="true"></i> Private</button>
+                                    </div>
+                                    <div class="help" id="h-visibility"></div>
+                                </div>
+                            </div>
+                            <!-- Update a repo: the picked repo, as it is on GitHub (name and visibility change in its Settings) -->
+                            <div id="repo-edit" hidden>
+                                <div class="field">
+                                    <label class="lbl">--name</label>
+                                    <div class="repo-fixed">
+                                        <a class="repo-link" id="re-link" target="_blank" rel="noopener" href="#"><span class="prefix-t">github.com/nomadicmehul/</span><b id="re-name"></b><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                                        <span class="vis-pill" id="re-vis"></span>
+                                    </div>
+                                    <div class="help">To rename it or change its visibility, use the repo’s <a id="re-settings" target="_blank" rel="noopener" href="#">Settings</a> on GitHub.</div>
+                                </div>
+                            </div>
+                            <!-- Both modes: the repo description (starts with 🎤, which is how "Update a repo" finds demo repos) -->
+                            <div class="field">
+                                <label class="lbl">--description</label>
+                                <div class="desc-box" id="desc-box"></div>
+                                <div id="desc-actions" hidden>
+                                    <label class="toggle-row" id="desc-sync-row"><input type="checkbox" id="desc-sync" checked> Update the description too</label>
+                                    <button type="button" class="btn btn-ghost btn-sm" id="desc-copy"><i class="fas fa-copy" aria-hidden="true"></i> Copy new description</button>
+                                </div>
+                                <div class="help" id="h-desc"></div>
                             </div>
                         </section>
                     </div>
@@ -748,6 +787,7 @@
         let TOPICS = [], REPOS = null, TOKEN = null, LOGIN = '', EXTRA = '', SCOPES = null;
         const PAST_LOCS = {};
         let mode = 'new', original = null, repoName = '', repoNameEdited = false, visibility = 'public';
+        let repoInfo = null, descSync = true;   // update mode: the picked repo's GitHub data ({ description, private }), and whether to rewrite its description
         let state = blank();
 
         function blank() {
@@ -775,8 +815,8 @@
             const year = state.date.slice(0, 4);
             return base && year && !base.includes(year) ? slug(`${year} ${base}`) : base;
         }
-        function description() {
-            const d = `${MARK}${state.type || 'Demo'}: ${state.title.trim()}` + (state.event.trim() ? ` — ${state.event.trim()}` : '') + (state.date ? ` (${state.date})` : '');
+        function description(s = state) {
+            const d = `${MARK}${s.type || 'Demo'}: ${(s.title || '').trim()}` + ((s.event || '').trim() ? ` — ${s.event.trim()}` : '') + (s.date ? ` (${s.date})` : '');
             return d.slice(0, 340);
         }
         function headers(extra = {}) {
@@ -912,7 +952,8 @@
             $('tab-edit').setAttribute('aria-selected', m === 'edit');
             $('hero-cmd').textContent = m === 'new' ? 'new-repo' : 'update-repo';
             $('picker-panel').hidden = m !== 'edit';
-            $('repo-panel').hidden = m !== 'new';
+            $('repo-new').hidden = m !== 'new'; $('repo-edit').hidden = m !== 'edit';
+            repoInfo = null; descSync = true; $('desc-sync').checked = true;
             $('reset-text').textContent = m === 'new' ? 'Start over' : 'Undo changes';
             original = null; stopPolling();
             if (m === 'new') { restoreDraft(); $('fields').hidden = false; $('side').hidden = false; render(); return; }
@@ -953,22 +994,27 @@
 
         async function pickRepo(name) {
             $('picker-note').textContent = '';
-            let ev = null;
+            let ev = null, info = (REPOS || []).find(r => r.name.toLowerCase() === name.toLowerCase()) || null;
             try {
                 const res = await gh(`/repos/${OWNER}/${name}/contents/event.json`, { Accept: 'application/vnd.github.raw+json' });
                 if (res.status === 404) {
                     const repo = await gh(`/repos/${OWNER}/${name}`);
                     if (repo.status === 404) { $('picker-note').textContent = `github.com/${OWNER}/${name} doesn't exist${connected() ? '' : " (or it's private — connect GitHub to see private repos)"}.`; return; }
+                    if (repo.ok) info = await repo.json();
                     $('picker-note').textContent = 'This repo has no event.json yet — fill in the details and save. (It needs the event-info workflow from the template.)';
                     ev = {};
                 } else if (res.ok) ev = await res.json();
                 else throw new Error(String(res.status));
+                // typed a name that isn't in the list (or the list didn't load): one more call for its description and visibility
+                if (!info) { const repo = await gh(`/repos/${OWNER}/${name}`).catch(() => null); if (repo?.ok) info = await repo.json(); }
             } catch (e) {
                 $('picker-note').textContent = e.rate ? "GitHub's API limit is reached (60 requests an hour without login) — connect GitHub or try later." : "Couldn't load event.json from that repo.";
                 return;
             }
-            repoName = name;
+            repoName = info?.name || name;   // GitHub's spelling, for the links
             original = ev;
+            repoInfo = info ? { description: info.description || '', private: !!info.private } : null;
+            descSync = true; $('desc-sync').checked = true;
             state = {
                 ...blank(),
                 title: ev.title || '', event: ev.event || '', type: ev.type || '', date: ev.date || '', location: ev.location || '',
@@ -979,8 +1025,7 @@
             };
             $('picker').hidden = true; $('editing').hidden = false;
             $('editing-title').textContent = ev.title || name;
-            $('editing-meta').textContent = `${OWNER}/${name}` + (ev.updated ? ` · updated ${ev.updated}` : '');
-            $('open-repo').href = `https://github.com/${OWNER}/${name}`;
+            $('editing-meta').textContent = `${OWNER}/${repoName}` + (ev.updated ? ` · updated ${ev.updated}` : '');
             $('fields').hidden = false; $('side').hidden = false;
             touched = new Set();
             render();
@@ -1347,7 +1392,7 @@
             if (state.poster.mode === 'url' && !isUrl(state.poster.url)) errs.poster = 'Paste an image URL starting with https://';
             if (state.poster.mode === 'upload' && on && !state.poster.file) errs.poster = 'Choose the poster image';
             if (mode === 'new') {
-                if (!repoName) errs.repo = 'Required';
+                if (!repoName) errs.repo = state.title.trim() ? 'Required' : 'Required — filled in once you add the title, or type one';
                 else if (!/^[A-Za-z0-9._-]{1,100}$/.test(repoName)) errs.repo = 'Letters, numbers, - _ and . only';
                 // once you've created it (on GitHub, or here), the repo existing is the point
                 else if (nameStatus.name === repoName && nameStatus.state === 'taken' && !step1Clicked && createdRepo !== repoName) errs.repo = 'You already have a repo with this name';
@@ -1444,6 +1489,49 @@
             return 'studio.html?' + p;
         }
 
+        // ---------- section 06: the repo description ----------
+        // new repo: set from the form on create. Update a repo: offered when the title, type, event or date changed,
+        // or when the repo isn't marked 🎤 yet (it wouldn't show in "Update a repo")
+        function descPlan() {
+            const proposed = description();
+            if (mode === 'new' || !repoInfo) return { proposed, current: repoInfo?.description ?? null, offer: false, canEdit: false, apply: false };
+            const current = repoInfo.description;
+            const offer = !!state.title.trim() && proposed !== current && (proposed !== description(original || {}) || !current.startsWith(MARK.trim()));
+            // a public_repo token can't edit a private repo
+            const canEdit = connected() && !(repoInfo.private && SCOPES && !SCOPES.includes('repo'));
+            return { proposed, current, offer, canEdit, apply: offer && canEdit && descSync };
+        }
+        function renderRepo(d) {
+            const box = $('desc-box');
+            if (mode === 'new') {
+                $('repo-hint').textContent = '';
+                box.innerHTML = state.title.trim() ? esc(d.proposed) : '<span class="empty">Filled in from the type, title, event and date</span>';
+                $('desc-actions').hidden = true;
+                $('h-desc').textContent = 'Set when the repo is created. The 🎤 is how “Update a repo” finds it.';
+                return;
+            }
+            const url = `https://github.com/${OWNER}/${encodeURIComponent(repoName)}`;
+            $('repo-hint').textContent = 'on GitHub';
+            $('re-name').textContent = repoName; $('re-link').href = url; $('re-settings').href = url + '/settings';
+            $('re-vis').hidden = !repoInfo;
+            if (repoInfo) {
+                $('re-vis').className = 'vis-pill' + (repoInfo.private ? ' private' : '');
+                $('re-vis').innerHTML = repoInfo.private ? '<i class="fas fa-lock" aria-hidden="true"></i> Private' : '<i class="fas fa-globe" aria-hidden="true"></i> Public';
+            }
+            if (!repoInfo) {
+                box.innerHTML = '<span class="empty">Couldn’t load it (GitHub API limit) — it stays as it is</span>';
+                $('desc-actions').hidden = true; $('h-desc').textContent = ''; return;
+            }
+            const cur = d.current ? esc(d.current) : '<span class="empty">no description</span>';
+            box.innerHTML = d.offer ? (d.current ? `<span class="was">${cur}</span>` : '') + `<span class="now">${esc(d.proposed)}</span>` : cur;
+            $('desc-actions').hidden = !d.offer;
+            $('desc-sync-row').hidden = !d.canEdit; $('desc-copy').hidden = d.canEdit;
+            $('h-desc').innerHTML = !d.offer ? (d.current === d.proposed ? 'Matches the event details' : '')
+                : d.canEdit ? (descSync ? 'Saved together with your changes' : 'Kept as it is')
+                : (connected() ? 'Your public_repo token can’t edit a private repo' : 'An issue can’t change it')
+                  + `: copy the new one, then paste it with ⚙ next to <b>About</b> on the <a href="${url}" target="_blank" rel="noopener" style="text-decoration:underline">repo page</a>`;
+        }
+
         // ---------- update ----------
         function update() {
             if (mode === 'edit' && !original) return;
@@ -1467,7 +1555,9 @@
                 : visibility === 'private' && !on ? 'Private repos work, but “Update a repo” only sees them when GitHub is connected.' : '';
             $('about-count').textContent = state.about.length ? `${state.about.length}/4000` : '';
 
-            const b = body();
+            const b = body(), d = descPlan();
+            const changes = [...b.changes, ...(d.apply ? ['description'] : [])];
+            renderRepo(d);
             const linkErrs = Object.keys(errs).filter(k => /^l\d/.test(k)).map(k => errs[k]);
             const items = [
                 [!errs.title, errs.title ? 'Add the demo or workshop title' : 'Title'],
@@ -1482,18 +1572,20 @@
                 const n = state.links.filter(l => l.upload).length + (state.poster.mode === 'upload' ? 1 : 0) + (state.addFiles ? 1 : 0);
                 if (n) items.push(['warn', `${n} upload${n > 1 ? 's' : ''} to drag in on GitHub`]);
             }
-            if (mode === 'edit') items.unshift([b.changes.length > 0, b.changes.length ? `${b.changes.length} change${b.changes.length > 1 ? 's' : ''}` : 'No changes yet']);
+            if (mode === 'edit') items.unshift([changes.length > 0, changes.length ? `${changes.length} change${changes.length > 1 ? 's' : ''}` : 'No changes yet']);
             $('checks').innerHTML = items.map(([ok, text]) =>
                 `<li class="${ok === 'warn' ? 'warn' : ok ? 'ok' : 'err'}"><i class="fas fa-${ok === 'warn' ? 'paperclip' : ok ? 'check' : 'circle-exclamation'}" aria-hidden="true"></i><span>${esc(text)}</span></li>`).join('');
-            $('changes').hidden = !(mode === 'edit' && b.changes.length);
-            $('changes').innerHTML = b.changes.map(c => `<span>~ ${esc(c)}</span>`).join('');
+            $('changes').hidden = !(mode === 'edit' && changes.length);
+            $('changes').innerHTML = changes.map(c => `<span>~ ${esc(c)}</span>`).join('');
 
             const ready = Object.keys(errs).length === 0;
             if (on) {
-                const can = ready && (mode === 'new' || b.changes.length > 0);
+                const can = ready && (mode === 'new' || changes.length > 0);
                 $('publish').setAttribute('aria-disabled', String(!can));
                 $('publish-text').textContent = mode === 'new' ? (createdRepo === repoName ? 'Publish again' : 'Create repo & publish') : 'Save changes';
-                $('publish-note').textContent = mode === 'new' ? `Creates github.com/${OWNER}/${repoName || '…'}, uploads the files and builds the README` : `Commits to ${OWNER}/${repoName} and rebuilds the README`;
+                $('publish-note').textContent = mode === 'new' ? `Creates github.com/${OWNER}/${repoName || '…'}, uploads the files and builds the README`
+                    : b.changes.length ? `Commits to ${OWNER}/${repoName} and rebuilds the README` + (d.apply ? ', and updates the description' : '')
+                    : d.apply ? `Updates the description of ${OWNER}/${repoName}` : `Commits to ${OWNER}/${repoName} and rebuilds the README`;
             } else if (mode === 'new') {
                 const title = `[event] ${state.title.trim()}`;
                 setLink('create', ready, createUrl());
@@ -1624,11 +1716,14 @@
             publishing = true; publishedNew = false; savedEdit = false;
             let saved = false;
             const repo = repoName, creating = mode === 'new' && createdRepo !== repo;
-            const work = plan();
+            const work = plan(), desc = descPlan(), commitIt = mode === 'new' || body().changes.length > 0;
             const steps = [
                 ...(creating ? [{ text: `Create <b>${esc(OWNER)}/${esc(repo)}</b> from the template`, state: 'wait' }, { text: 'Wait for GitHub to set it up', state: 'wait' }] : []),
-                { text: work.uploads.length ? `Upload ${work.uploads.length} file${work.uploads.length > 1 ? 's' : ''} and event.json` : 'Save event.json', state: 'wait' },
-                { text: 'Build the README', state: 'wait' },
+                ...(desc.apply ? [{ text: 'Update the repo description', state: 'wait' }] : []),
+                ...(commitIt ? [
+                    { text: work.uploads.length ? `Upload ${work.uploads.length} file${work.uploads.length > 1 ? 's' : ''} and event.json` : 'Save event.json', state: 'wait' },
+                    { text: 'Build the README', state: 'wait' },
+                ] : []),
             ];
             let i = 0;
             const run = (note) => { steps[i].state = 'run'; steps[i].note = note || ''; progress(steps); };
@@ -1648,17 +1743,27 @@
                     if (!ready) throw new Error("GitHub hasn't finished creating the repo — wait a moment and click Publish again");
                     ok();
                 }
-                run();
-                const sha = await commit(repo, mode === 'new' && creating ? 'event: add event info' : 'event: update event info', work,
-                    (n, total, path) => { steps[i].note = `${n}/${total} · ${esc(path)}`; progress(steps); });
-                saved = true;
-                ok(work.uploads.map(u => esc(u.path)).join(', '));
-                run('the repo’s workflow is writing it');
-                const wf = await waitForReadme(repo, sha);
-                if (wf.conclusion !== 'success') throw htmlError(`the workflow failed — <a href="${esc(wf.html_url)}" target="_blank" rel="noopener">see the log</a>`);
-                ok('');
+                if (desc.apply) {
+                    run();
+                    await call('PATCH', `/repos/${OWNER}/${repo}`, { description: desc.proposed });
+                    repoInfo.description = desc.proposed;
+                    if (!commitIt) saved = true;
+                    ok(esc(desc.proposed));
+                }
+                if (commitIt) {
+                    run();
+                    const sha = await commit(repo, mode === 'new' && creating ? 'event: add event info' : 'event: update event info', work,
+                        (n, total, path) => { steps[i].note = `${n}/${total} · ${esc(path)}`; progress(steps); });
+                    saved = true;
+                    ok(work.uploads.map(u => esc(u.path)).join(', '));
+                    run('the repo’s workflow is writing it');
+                    const wf = await waitForReadme(repo, sha);
+                    if (wf.conclusion !== 'success') throw htmlError(`the workflow failed — <a href="${esc(wf.html_url)}" target="_blank" rel="noopener">see the log</a>`);
+                    ok('');
+                }
                 $('pub-title').textContent = mode === 'new' ? 'Your demo repo is live' : 'Saved';
-                $('pub-intro').textContent = mode === 'new' ? 'Push your demo code as usual, and write setup steps under ## Demo in the README.' : 'The README and event.json are updated.';
+                $('pub-intro').textContent = mode === 'new' ? 'Push your demo code as usual, and write setup steps under ## Demo in the README.'
+                    : commitIt ? 'The README and event.json are updated' + (desc.apply ? ', and the repo description.' : '.') : 'The repo description is updated.';
                 $('pub-open').href = `https://github.com/${OWNER}/${repo}`; $('pub-open').hidden = false;
                 if (mode === 'new') { $('pub-speaking').href = speakingUrl(); $('pub-speaking').hidden = false; }
                 if (mode === 'new') { clearDraft(); publishedNew = true; } else savedEdit = true;
@@ -1802,6 +1907,10 @@
         });
         $('picker-results').addEventListener('click', e => { const b = e.target.closest('.pick'); if (b) pickRepo(b.dataset.repo); });
         $('change-repo').addEventListener('click', () => setMode('edit'));
+        $('desc-sync').addEventListener('change', e => { descSync = e.target.checked; update(); });
+        $('desc-copy').addEventListener('click', async () => {
+            try { await navigator.clipboard.writeText(descPlan().proposed); toast('Description copied'); } catch (_) { toast('Copy failed — select the new description and copy it by hand'); }
+        });
         $('form').addEventListener('submit', e => e.preventDefault());
         $('copy').addEventListener('click', async () => {
             try { await navigator.clipboard.writeText($('body-preview').textContent); toast('Issue text copied'); } catch (_) { toast('Copy failed — open “What gets sent” and copy by hand'); }
