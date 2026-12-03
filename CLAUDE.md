@@ -31,8 +31,7 @@ Personal portfolio website for Mehul Patel — a static HTML/CSS/JS site deploye
 ├── links-studio.html       # Links Studio: edit data/links.json with a live preview, publish with the studio token
 ├── 404.html                # Custom 404 page
 ├── MANAGE.md               # Generated admin index: all entries by year/month + update/remove links
-├── robots.txt              # SEO
-├── sitemap.xml             # SEO
+├── robots.txt              # SEO (sitemap.xml isn't committed: deploy.yml generates it)
 │
 ├── data/
 │   ├── speaking.json       # All speaking events (source of truth)
@@ -51,8 +50,9 @@ Personal portfolio website for Mehul Patel — a static HTML/CSS/JS site deploye
 │
 └── .github/
     ├── ISSUE_TEMPLATE/     # Issue forms: add + update/remove (generated) for speaking events, projects, testimonials
-    ├── scripts/            # issue_to_data.py, event_files.py, build_manage.py, stamp_dates.py, sync_medium.py, check_links.py
-    └── workflows/          # deploy.yml, issue-to-data.yml, sync-medium.yml, check-links.yml, edit-forms.yml, labels.yml, auto-assign.yml (assigns new PRs to the repo owner)
+    ├── scripts/            # issue_to_data.py, event_files.py, build_manage.py, stamp_dates.py, sync_medium.py, check_links.py, build_sitemap.py
+    ├── workflows/          # deploy.yml, issue-to-data.yml, sync-medium.yml, check-links.yml, edit-forms.yml, labels.yml, auto-assign.yml (assigns new PRs to the repo owner)
+    └── dependabot.yml      # weekly version bumps for the actions used by the workflows
 ```
 
 ## Data-Driven Architecture
@@ -105,7 +105,7 @@ Each resource is an object with `type`, `label`, and `url`.
 
 **URL resolution** (`resolveUrl()` in `speaking.html` and `index.html`): full URLs are used as-is; a URL starting with `assets/` is a path from the site root; a bare filename resolves to `assets/slides/<name>` (legacy). `.pptx`/`.ppt` links open in Office's online viewer, since browsers can only download them.
 
-**Event files** (`.github/scripts/event_files.py`): every local file belongs in `assets/events/<year>/<date>-<title-slug>/` (slug ≤ 60 chars). `organize()` downloads GitHub issue attachments (`github.com/user-attachments/...`, which GitHub serves with `Content-Disposition: attachment`, i.e. they download instead of opening) and copies local files whose folder no longer matches (title/date changed); `prune()` deletes files no event links to any more. `issue-to-data.yml` runs it per submission and `edit-forms.yml` runs it over all events after a direct push. Deploy fails if a linked local file is missing. The Studio's `slug()` mirrors the Python one to show the folder.
+**Event files** (`.github/scripts/event_files.py`): every local file belongs in `assets/events/<year>/<date>-<title-slug>/` (slug ≤ 60 chars). `organize()` downloads GitHub issue attachments (`github.com/user-attachments/...`, which GitHub serves with `Content-Disposition: attachment`, i.e. they download instead of opening) and copies local files whose folder no longer matches (title/date changed); `prune()` deletes files no event links to any more. `issue-to-data.yml` runs it per submission (a failed download is reported on the issue) and `edit-forms.yml` runs it over all events after a direct push (a failed download is only a `::warning::`: the URL is kept and retried next run, so it doesn't block stamping for later pushes). Local paths must stay inside `assets/` (`is_safe()`: no `..`, nothing resolving outside); `issue_to_data.py`, `organize()`, deploy and `check_links.py` all reject others. Deploy fails if a linked local file is missing. The Studio's `slug()` mirrors the Python one to show the folder; `clean_name()` (file names) is the same algorithm as `cleanName()` in both studios and `clean_name()` in the demo repos' `event_info.py`.
 
 **Example with all resource types:**
 ```json
@@ -160,17 +160,17 @@ With **Connect GitHub** (classic `public_repo` token in `localStorage` key `stud
 
 Or open a new issue and pick an **Add …** or **Update or remove …** form for speaking events, projects or testimonials (labels `data:speaking`, `data:project`, `data:testimonial`, `data:edit` are created by `labels.yml`). On submit, `.github/workflows/issue-to-data.yml`:
 
-1. Parses the form with `.github/scripts/issue_to_data.py` and validates it (dates, URLs, duplicates)
-2. Commits the change to the matching `data/*.json` file on `main` (speaking events are kept sorted newest-first by `date`)
+1. Parses the form with `.github/scripts/issue_to_data.py` and validates it (dates, URLs, duplicates: speaking title + date, project repo, testimonial quote, also when an update renames onto another entry)
+2. Commits the change to the matching `data/*.json` file on `main` (speaking events are kept sorted newest-first by `date`); if the data already matches (an update that changes nothing), it comments "already up to date" and closes the issue without a commit
 3. Triggers `deploy.yml`, comments the added JSON on the issue, and closes it
 
-If validation fails, the errors are posted on the issue — edit the issue and it re-runs. Only issues opened by the repo **owner** are processed. Files dragged into the issue are saved to the event's folder (see Event files above). Dates accept `YYYY-MM-DD` or written-out forms (`9 Jun 2026`, `Jun 9th, 2026`, `09.06.2026`; see `parse_date()`).
+If validation fails, the errors are posted on the issue — edit the issue and it re-runs. Only issues opened by the repo **owner** are processed (`author_association == OWNER` and the event's sender is the owner). Files dragged into the issue are saved to the event's folder (see Event files above). Dates accept `YYYY-MM-DD` or written-out forms (`9 Jun 2026`, `Jun 9th, 2026`, `09.06.2026`; see `parse_date()`), years 2000–2100.
 
 **`MANAGE.md`** (repo root, linked from the issue-template chooser) is the admin index: all entries, with speaking events grouped by year → month, recent activity by month, and per-entry **Update / Remove** links. Those links open `update-*.yml` with the `entry` text field pre-filled via URL query params (`?template=…&entry=<label>`); labels come from `entry_labels()` in `issue_to_data.py` (speaking: `Title (YYYY-MM-DD)`). Typed values also match: exact title, or a unique substring.
 
 `MANAGE.md`, the `update-*.yml` forms (each type's own fields from `TYPES[...]["edit_inputs"]`; blank = keep) and the role checkboxes in `add-speaking-event.yml` are **generated** by `.github/scripts/build_manage.py`. Don't hand-edit them.
 
-**Entry dates:** every speaking event, project and testimonial has `added` and `updated` (`YYYY-MM-DD`), maintained by `.github/scripts/stamp_dates.py` (it compares with the previous commit; `--backfill` rebuilds them from git history). Entries are identified by speaking: title + year, project: repo, testimonial: quote.
+**Entry dates:** every speaking event, project and testimonial has `added` and `updated` (`YYYY-MM-DD`), maintained by `.github/scripts/stamp_dates.py` (it compares with the previous commit; `--backfill` rebuilds them from git history). Entries are identified by speaking: title + date (a recurring meetup can share a title within a year), project: repo, testimonial: quote. A changed title or date looks like a new entry to the comparison, which is fine: `added` is only set when missing, so it's kept and `updated` becomes today. Entries missing either date get them filled in on the next run.
 
 Both are run in the same commit by `issue-to-data.yml`, and by `edit-forms.yml` when `data/*.json` is pushed directly (which also redeploys).
 
@@ -179,7 +179,7 @@ Both are run in the same commit by `issue-to-data.yml`, and by `edit-forms.yml` 
 `demo-studio.html` makes one public repo per workshop/talk demo, from the template repo **`nomadicmehul/event-demo-template`**, whose files live here in `.github/event-repo-template/` (not deployed: Pages skips dotfiles). Changing the template means pushing that folder to the template repo again (see README → Demo Studio → One-time setup); existing demo repos keep their copy.
 
 - **Create:** `github.com/new?template_owner=…&template_name=event-demo-template&name=…&description=…&visibility=…` (documented URL params). The description starts with `🎤 `; that's how "Update a repo" tells demo repos apart (`/users/nomadicmehul/repos`, unauthenticated, 60 req/h). The page polls `/repos/…` until the repo exists, then step 2 opens `/<repo>/issues/new?title=[event] …&body=…`.
-- **In each demo repo:** `.github/workflows/event-info.yml` runs `.github/scripts/event_info.py` on owner-opened issues titled `[event]…` (labels can't be used: the repo has none yet), on pushes to `event.json` (re-render only), and never in the template itself (`repository.is_template`). It writes `event.json`, downloads dropped files to `event/` (poster as `event/poster.*`), rewrites only the README between `<!-- event:start` and `<!-- event:end -->`, comments and closes. Blank field = keep, `-` = clear; `Files` lists `event/` paths to keep plus new drops, and unlisted files are deleted.
+- **In each demo repo:** `.github/workflows/event-info.yml` runs `.github/scripts/event_info.py` on owner-opened issues titled `[event]…` (labels can't be used: the repo has none yet), on pushes to `event.json` (re-render only), and never in the template itself (`repository.is_template`). It writes `event.json`, downloads dropped files to `event/` (poster as `event/poster.*`), rewrites only the README between `<!-- event:start` and `<!-- event:end -->`, comments and closes. Blank field = keep, `-` = clear; `Files` lists `event/` paths to keep plus new drops, and unlisted files are deleted. A failed download is retried with the job token only for github.com issue attachments (`needs_token()`), never for other hosts.
 - **Update:** loads `event.json` via the contents API (`Accept: application/vnd.github.raw+json`) and sends only changed fields.
 - **Connect GitHub (optional, recommended):** a classic token with `public_repo` (checked via `/user` and `X-OAuth-Scopes`), kept in `localStorage`/`sessionStorage` under `studio-github-token` (shared with the Content Studio; the old `demo-studio-token` key is migrated on load). Then files are picked on the page and nothing goes through an issue: `POST /repos/…/event-demo-template/generate`, wait for `git/ref/heads/main`, then one Git Data API commit (`plan()` builds event.json the same way `event_info.py` does, plus blobs for new files and `sha: null` entries for deleted ones). That push changes `event.json`, so the repo's workflow renders the README; the page waits for the run with `actions/runs?head_sha=`. `cleanName()` mirrors `clean_name()` in `event_info.py`.
 - **Step 3** links to `studio.html?new=1&title=&date=&location=&topics=&event=&code=`, which `prefill()` in studio.html turns into a new speaking event.
@@ -221,6 +221,8 @@ Both are run in the same commit by `issue-to-data.yml`, and by `edit-forms.yml` 
 Browsers can't read Medium's RSS directly (no CORS) and the `rss2json` proxy is behind a Cloudflare challenge, so `.github/workflows/sync-medium.yml` fetches the feed daily (06:00 UTC, or run it manually) and merges it into `data/blog.json`, which `blog.html` and the home page read. Medium's feed only holds the latest ~10 posts; older ones are kept because the sync merges by link.
 
 Commits made by workflows with `GITHUB_TOKEN` don't trigger other workflows, so both data workflows start `deploy.yml` explicitly via `gh workflow run`.
+
+**Workflows that push to `main`** (`issue-to-data.yml`, `edit-forms.yml`, `sync-medium.yml`) can overlap with each other and with Studio publishes. Each pushes in a loop of up to 3 tries: on rejection it fetches, resets to `origin/main` and redoes its whole change (parse/organize, stamp, build) on the new main, rather than rebasing, which would conflict on the JSON both sides changed. Concurrency groups are job-level and narrow on purpose (per issue for issue-to-data; none for edit-forms; `sync-medium`), because GitHub keeps only one *pending* run per group and cancels the rest, which would silently drop submissions. Every job has a `timeout-minutes`.
 
 ## Adding a New Speaking Event (manually)
 
@@ -264,6 +266,9 @@ Commits made by workflows with `GITHUB_TOKEN` don't trigger other workflows, so 
 - **Link-preview image** — `assets/og-image.png` (1200×630) is rendered from `.github/og-card/card.html` by `.github/og-card/render.sh` (headless Chrome). All pages' `og:image`/`twitter:image` point at it. When titles, recognitions or headline stats change, update `card.html` and re-run the script; LinkedIn caches previews, so refresh with its Post Inspector.
 - **Self-contained pages** — each HTML file carries its own inline CSS and JS (matrix rain, nav, etc.); there is no shared stylesheet/script. Personal content (hero, about, skills, Awards & Community Roles, ticker, social links) is hardcoded in `index.html`.
 - **Deploys via GitHub Actions** (Pages source = GitHub Actions), so no Jekyll runs and `.nojekyll` isn't needed. `upload-pages-artifact` v4+ skips dotfiles, so don't rely on any dotfile being served.
+- **What gets published:** `deploy.yml` stages `_site/` with only `*.html`, `data/`, `assets/`, `robots.txt`, `CNAME` and a generated `sitemap.xml`, so README/CLAUDE/MANAGE.md aren't served. A new top-level file the site needs (e.g. `.well-known/`, a favicon at the root) must be added to that staging step.
+- **sitemap.xml** is generated at deploy by `.github/scripts/build_sitemap.py` (checkout with `fetch-depth: 0`): `lastmod` per page = latest commit touching the page or the data it renders. A new public page goes into its `PAGES` list.
+- **Pull requests** run the deploy workflow's validation (and the `_site` staging) but don't upload or deploy; PR runs use their own concurrency group so they never cancel a production deploy. `pages: write` / `id-token: write` are granted only to the deploy job.
 - **Local dev** — Run `python3 -m http.server 8080` from project root and open `http://localhost:8080`
 
 ## Security notes

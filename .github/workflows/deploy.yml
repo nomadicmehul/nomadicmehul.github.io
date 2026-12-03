@@ -8,27 +8,39 @@ on:
       - 'data/**'
       - 'assets/**'
       - 'robots.txt'
-      - 'sitemap.xml'
       - 'CNAME'
       - '.github/workflows/deploy.yml'
+      - '.github/scripts/event_files.py'
+      - '.github/scripts/build_sitemap.py'
+
+  # Validate (and test-stage) pull requests; only pushes to main upload and deploy
+  pull_request:
+    paths:
+      - '*.html'
+      - 'data/**'
+      - 'assets/**'
+      - 'robots.txt'
+      - 'CNAME'
+      - '.github/workflows/deploy.yml'
+      - '.github/scripts/event_files.py'
+      - '.github/scripts/build_sitemap.py'
 
   # Allow manual trigger
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN
+# Sets permissions of the GITHUB_TOKEN; the deploy job adds what publishing needs
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# Allow only one concurrent deployment
+# Allow only one concurrent deployment; pull requests get their own group so they never cancel one
 concurrency:
-  group: "pages"
+  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.event.pull_request.number) || 'pages' }}
   cancel-in-progress: true
 
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -37,20 +49,43 @@ jobs:
         run: |
           echo "=== Validating data/speaking.json ==="
           python3 -c "
-          import json, sys
+          import json, re, sys
+          from datetime import date
           with open('data/speaking.json') as f:
               data = json.load(f)
 
-          required_keys = ['year', 'title', 'location', 'topics']
+          required_keys = ['year', 'date', 'title', 'location', 'topics', 'resources']
+          resource_types = {'event', 'slides', 'code', 'demo', 'video', 'blog'}
           errors = []
           for i, event in enumerate(data):
+              where = f'Event {i} ({event.get(\"title\", \"?\")})'
               for key in required_keys:
                   if key not in event:
-                      errors.append(f'Event {i}: missing key \"{key}\"')
+                      errors.append(f'{where}: missing key \"{key}\"')
               if not isinstance(event.get('topics', []), list):
-                  errors.append(f'Event {i}: topics must be a list')
+                  errors.append(f'{where}: topics must be a list')
               if not isinstance(event.get('year', 0), int):
-                  errors.append(f'Event {i}: year must be an integer')
+                  errors.append(f'{where}: year must be an integer')
+              day = str(event.get('date', ''))
+              if 'date' in event:
+                  try:
+                      if not re.match(r'^\d{4}-\d{2}-\d{2}$', day):
+                          raise ValueError
+                      date.fromisoformat(day)
+                  except ValueError:
+                      errors.append(f'{where}: date must be a real YYYY-MM-DD date (got {day!r})')
+                  else:
+                      if event.get('year') != int(day[:4]):
+                          errors.append(f'{where}: year {event.get(\"year\")!r} does not match date {day}')
+              resources = event.get('resources', [])
+              if not isinstance(resources, list):
+                  errors.append(f'{where}: resources must be a list')
+                  resources = []
+              for r in resources:
+                  if not isinstance(r, dict) or r.get('type') not in resource_types:
+                      errors.append(f'{where}: resource type must be one of {sorted(resource_types)} (got {r.get(\"type\") if isinstance(r, dict) else r!r})')
+                  elif not r.get('url') or not r.get('label'):
+                      errors.append(f'{where}: {r[\"type\"]} resource needs a label and a url')
 
           if errors:
               print('Validation FAILED:')
@@ -169,11 +204,16 @@ jobs:
           python3 -c "
           import json, os, sys
           sys.path.insert(0, '.github/scripts')
-          from event_files import local_path
-          missing = [f'{e[\"title\"]}: {local_path(r[\"url\"])}' for e in json.load(open('data/speaking.json'))
-                     for r in e.get('resources', []) if local_path(r['url']) and not os.path.isfile(local_path(r['url']))]
+          from event_files import is_safe, local_path
+          paths = [(e['title'], local_path(r['url'])) for e in json.load(open('data/speaking.json')) for r in e.get('resources', [])]
+          unsafe = [f'{t}: {p}' for t, p in paths if p and not is_safe(p)]
+          missing = [f'{t}: {p}' for t, p in paths if p and is_safe(p) and not os.path.isfile(p)]
+          if unsafe:
+              print('Validation FAILED — paths outside assets/:'); [print(f'  - {m}') for m in unsafe]
           if missing:
-              print('Validation FAILED — missing files:'); [print(f'  - {m}') for m in missing]; sys.exit(1)
+              print('Validation FAILED — missing files:'); [print(f'  - {m}') for m in missing]
+          if unsafe or missing:
+              sys.exit(1)
           print('Event files OK')
           "
 
@@ -227,14 +267,11 @@ jobs:
       - name: Validate HTML files
         run: |
           echo "=== Checking HTML files ==="
-          test -f index.html && echo "index.html OK" || (echo "index.html MISSING" && exit 1)
-          test -f speaking.html && echo "speaking.html OK" || (echo "speaking.html MISSING" && exit 1)
-          test -f projects.html && echo "projects.html OK" || (echo "projects.html MISSING" && exit 1)
-          test -f blog.html && echo "blog.html OK" || (echo "blog.html MISSING" && exit 1)
-          test -f connect.html && echo "connect.html OK" || (echo "connect.html MISSING" && exit 1)
-          test -f 404.html && echo "404.html OK" || (echo "404.html MISSING" && exit 1)
+          for f in index.html speaking.html projects.html blog.html connect.html 404.html studio.html demo-studio.html links-studio.html; do
+            test -f "$f" && echo "$f OK" || { echo "$f MISSING"; exit 1; }
+          done
           test -f robots.txt && echo "robots.txt OK" || echo "robots.txt missing (optional)"
-          test -f sitemap.xml && echo "sitemap.xml OK" || echo "sitemap.xml missing (optional)"
+          # sitemap.xml isn't committed: the build job generates it with lastmod dates from git
 
       - name: Summary
         run: |
@@ -252,21 +289,47 @@ jobs:
   build:
     needs: validate
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write   # configure-pages reads the Pages settings (write, as in GitHub's starter workflow)
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # build_sitemap.py dates each page from git history
+
+      # Publish only what the site serves (not README.md, CLAUDE.md, MANAGE.md, LICENSE, .github/)
+      - name: Stage the site in _site
+        run: |
+          mkdir _site
+          cp *.html robots.txt CNAME _site/
+          cp -R data assets _site/
+          python3 .github/scripts/build_sitemap.py _site/sitemap.xml
+          for f in index.html 404.html speaking.html projects.html blog.html connect.html studio.html demo-studio.html links-studio.html \
+                   robots.txt sitemap.xml CNAME data/speaking.json data/links.json assets/favicon.svg assets/og-image.png; do
+            test -f "_site/$f" || { echo "::error::$f is missing from _site"; exit 1; }
+          done
+          echo "Staged $(find _site -type f | wc -l) files:"; ls -A _site
 
       - name: Setup Pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v6
 
       - name: Upload artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: '.'
+          path: _site
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write      # to deploy to Pages
+      id-token: write   # to verify the deployment originates from an appropriate source
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -16,7 +16,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from event_files import local_path
+from event_files import is_safe, local_path
 
 ROOT = Path(__file__).resolve().parents[2]
 UA = "Mozilla/5.0 (link-check; +https://nomadicmehul.dev)"
@@ -48,6 +48,8 @@ def collect():
 def check(url):
     """Return (status, detail): status is 'ok', 'broken' or 'unsure'."""
     if not url.startswith("http"):
+        if not is_safe(local_path(url)):
+            return "broken", f"not a file under assets/: {url}"
         ok = (ROOT / local_path(url)).is_file()
         return ("ok", "") if ok else ("broken", f"file missing: {local_path(url)}")
     last = ""
@@ -75,14 +77,19 @@ def check(url):
     return "unsure", last
 
 
+def cell(s):
+    """Text safe inside a markdown table cell (titles like "Berlin | Claude Code Meetup")."""
+    return str(s).replace("|", "\\|").replace("\n", " ")
+
+
 def main():
     links = collect()
     unique = sorted({url for _, url in links})
     with ThreadPoolExecutor(max_workers=16) as pool:
         results = dict(zip(unique, pool.map(check, unique)))
 
-    broken = [(w, u, results[u][1]) for w, u in links if results[u][0] == "broken"]
-    unsure = [(w, u, results[u][1]) for w, u in links if results[u][0] == "unsure"]
+    broken = [(cell(w), cell(u), cell(results[u][1])) for w, u in links if results[u][0] == "broken"]
+    unsure = [(cell(w), cell(u), cell(results[u][1])) for w, u in links if results[u][0] == "unsure"]
 
     lines = [f"Checked **{len(unique)}** links from `data/*.json`.", ""]
     if broken:

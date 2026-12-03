@@ -98,7 +98,7 @@ All forms: [Issues → New issue](https://github.com/nomadicmehul/nomadicmehul.g
 - Only issues opened by the repo owner are processed; anyone else's submissions are ignored.
 - **Files (slides etc.):** drag a PDF or PPTX into the issue. The workflow downloads it into the event's own folder, `assets/events/<year>/<date>-<event-name>/`, so it's served by the site and **opens in a new tab** (GitHub's own attachment links force a download). PowerPoint files open in Office's online viewer. If the event's title or date changes, its files move to the new folder; removing a resource or event deletes its files. Pasting a full URL works too.
 - **Topics / Tech:** comma-separated, e.g. `Kubernetes, GKE, AI Agents`.
-- **Date:** `YYYY-MM-DD`, or written out (`9 Jun 2026`, `Jun 9th, 2026`, `09.06.2026`). The Content Studio has a calendar. Events are placed in date order automatically.
+- **Date:** `YYYY-MM-DD`, or written out (`9 Jun 2026`, `Jun 9th, 2026`, `09.06.2026`), years 2000–2100. The Content Studio has a calendar. Events are placed in date order automatically.
 - **Tracking:** every entry has `added` and `updated` dates (YYYY-MM-DD), set automatically on add, update and direct JSON edits. Don't type them yourself.
 - **Update or remove:** click the entry's link in [MANAGE.md](https://github.com/nomadicmehul/nomadicmehul.github.io/blob/main/MANAGE.md), then fill in **only the fields that should change**; blank fields keep their current value. Opening the form directly works too: type the title, or a unique part of it. Each type has its own fields, e.g. *New location* and *New topics* for events, *Featured* for projects, *Stars* for testimonials.
 - **Add a recording after a talk:** MANAGE.md → find the event → ✏️ Update → Add resources = `video | https://youtube.com/...`
@@ -117,13 +117,15 @@ Everything runs on GitHub Actions; nothing to install.
 
 | Workflow | When | What it does |
 |---|---|---|
-| **Deploy to GitHub Pages** | Push to `main` (site files or `data/`) | Validates all `data/*.json` (dates, URLs, roles, every linked event file exists), then publishes the site |
-| **Issue form → site data** | Owner opens or edits a form issue | Validates the entry, saves dropped files to the event's folder, stamps `added`/`updated`, commits, regenerates `MANAGE.md`, redeploys, closes the issue |
-| **Refresh MANAGE.md, forms & entry dates** | Direct push to `data/*.json` (incl. Content Studio publishes) | Moves event files into the right folder (e.g. after a title or date change), stamps dates on changed entries, regenerates `MANAGE.md` and the forms, redeploys |
+| **Deploy to GitHub Pages** | Push to `main` (site files or `data/`); pull requests (validation only) | Validates all `data/*.json` (`YYYY-MM-DD` dates matching `year`, resource types, URLs, roles, every linked event file exists inside `assets/`), generates `sitemap.xml` (`lastmod` from git), then publishes only the site files (pages, `data/`, `assets/`, `robots.txt`, `sitemap.xml`, `CNAME`) |
+| **Issue form → site data** | Owner opens or edits a form issue | Validates the entry, saves dropped files to the event's folder, stamps `added`/`updated`, commits, regenerates `MANAGE.md`, redeploys, closes the issue (an update that changes nothing is closed as "already up to date") |
+| **Refresh MANAGE.md, forms & entry dates** | Direct push to `data/*.json` (incl. Content Studio publishes) | Moves event files into the right folder (e.g. after a title or date change), stamps dates on changed entries, regenerates `MANAGE.md` and the forms, redeploys. A file that can't be downloaded is a warning and retried on the next run |
 | **Sync Medium posts** | Daily 06:00 UTC, or manually | Adds new Medium posts to `data/blog.json` and redeploys |
 | **Check links** | Mondays 07:00 UTC, or manually | Checks every link in `data/`; keeps one **Broken links report** issue up to date |
 | **Sync labels** | Push to `main` touching the forms | Creates the labels the forms need |
 | **Auto-assign PRs** | PR opened | Assigns the PR to the repo owner |
+
+The workflows that commit to `main` (issue form, refresh, Medium sync) retry a rejected push up to 3 times, each time redoing their change on the latest `main`, so runs that overlap don't lose each other's work. Dependabot opens a weekly PR when the actions they use have new versions.
 
 Each demo repo made by the Demo Studio has its own **Event info** workflow: it turns an owner's `[event]` issue, or a push to `event.json`, into `event.json`, files in `event/` and the top part of the README.
 
@@ -290,8 +292,7 @@ The easy way is the [Add speaking event](https://github.com/nomadicmehul/nomadic
 ├── 404.html                # Custom 404 error page
 ├── MANAGE.md               # Generated: every entry by year/month with update/remove links
 ├── CNAME                   # Custom domain (nomadicmehul.dev)
-├── robots.txt              # SEO crawling rules
-├── sitemap.xml             # SEO sitemap
+├── robots.txt              # SEO crawling rules (sitemap.xml is generated at deploy time)
 ├── assets/
 │   ├── img/
 │   │   └── profile.jpg     # Profile photo

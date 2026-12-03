@@ -67,12 +67,14 @@ def csv(value):
 
 
 def parse_date(value):
+    """Same as parse_date() in the site's issue_to_data.py; years outside 2000–2100 are invalid."""
     s = " ".join(re.sub(r"(\d)(st|nd|rd|th)\b", r"\1", value.replace(",", " ")).split())
     for fmt in DATE_FORMATS:
         try:
-            return datetime.strptime(s, fmt).date()
+            day = datetime.strptime(s, fmt).date()
         except ValueError:
-            pass
+            continue
+        return day if 2000 <= day.year <= 2100 else None
     return None
 
 
@@ -98,11 +100,17 @@ def clean_name(name):
     return (part(stem) or "file") + suffix
 
 
+def needs_token(url):
+    """Only an issue attachment on github.com itself may be retried with the job's token:
+    any other host (an image URL pasted as the poster, a link) must never see it."""
+    return bool(ATTACHMENT.match(url)) and urlparse(url).hostname == "github.com"
+
+
 def fetch(url):
     """Bytes, filename and content type of url. Private-repo attachments need the token, which
     must not follow the redirect to the storage host, hence add_unredirected_header."""
     token = os.environ.get("GH_TOKEN")
-    for auth in ([False, True] if token else [False]):
+    for auth in ([False, True] if token and needs_token(url) else [False]):
         req = urllib.request.Request(url, headers={"User-Agent": UA})
         if auth:
             req.add_unredirected_header("Authorization", f"token {token}")
@@ -111,7 +119,7 @@ def fetch(url):
                 data = resp.read(MAX_BYTES + 1)
                 return data, resp.headers.get_filename(), resp.headers.get_content_type()
         except urllib.error.HTTPError as e:
-            if auth or e.code not in (401, 403, 404):
+            if auth or not token or not needs_token(url) or e.code not in (401, 403, 404):
                 raise
     raise ValueError("not found")
 

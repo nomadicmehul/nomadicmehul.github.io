@@ -7,8 +7,14 @@
 
 Used by issue-to-data.yml (--base HEAD, before committing a form submission) and
 edit-forms.yml (--base <previous commit>, after a direct push). An entry is
-identified by speaking: title + year, project: repo, testimonial: quote; a renamed
-entry keeps its `added` date and gets a new `updated` one.
+identified by speaking: title + date, project: repo, testimonial: quote.
+
+Speaking events are keyed on the full date, not the year: the same title can recur in
+one year (e.g. a monthly meetup), and colliding keys made every run re-stamp `updated`.
+The trade-off: changing an event's title *or* date makes it look new to the comparison.
+That's harmless: `added` is only set when missing, so a renamed or rescheduled entry
+keeps its `added` date and just gets a new `updated` one (same as a rename always did).
+Entries missing either date (e.g. after a hand edit) get them filled in on the next run.
 """
 import argparse
 import json
@@ -18,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 FILES = {
-    "data/speaking.json": lambda e: f"{e.get('title')}|{e.get('year')}",
+    "data/speaking.json": lambda e: f"{e.get('title')}|{e.get('date', e.get('year'))}",
     "data/projects.json": lambda e: e.get("repo"),
     "data/testimonials.json": lambda e: e.get("quote"),
 }
@@ -50,10 +56,14 @@ def stamp(base, today):
         for e in data:
             k = key(e)
             if k in old and content(e) == old[k]:
-                continue
-            if k not in old:
-                e.setdefault("added", today)
-            e["updated"] = today
+                if "added" in e and "updated" in e:
+                    continue
+                # unchanged but missing a date: heal it without touching the one that's there
+                e.setdefault("added", e.get("updated", today))
+                e.setdefault("updated", e["added"])
+            else:
+                e.setdefault("added", today)  # kept on a rename / reschedule
+                e["updated"] = today
             stamped += 1
         if stamped:
             write(path, data)
