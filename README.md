@@ -23,19 +23,19 @@ Add, update or remove speaking events, projects and testimonials without touchin
 
 A page on the site for adding, editing and removing speaking events: **calendar date picker**, role chips, topic suggestions from past events, **location autocomplete** (your past places first, then cities worldwide as you type), a **live preview** of the card, duplicate checks, and drafts that survive a reload. **Edit event** lets you search any event, change it and send only what changed, or remove it. Future dates show up as **Upcoming** on the site automatically.
 
-- **Recommended: Connect GitHub** (button at the top; one token for both studios, see [The GitHub token](#-the-github-token--security)). Choose slide files right on the page; **Publish to site** uploads them to the event's folder, updates `data/speaking.json` in one commit, deletes files nothing links to any more, and waits until the site is live.
+- **Recommended: Connect GitHub** (button at the top; one token for all three studios, see [The GitHub token](#-the-github-token--security)). Choose slide files right on the page; **Publish to site** uploads them to the event's folder, updates `data/speaking.json` in one commit, deletes files nothing links to any more, and waits until the site is live. New links must start with `https://`. If the event changed on GitHub after you opened it (another edit, or the bot moving files after a title change), nothing is saved and the page tells you to reload it, so an edit never overwrites newer data.
 - **Without a token:** **Add event on GitHub** opens an issue that's already filled in. Drag any slides into it and submit; the workflow does the rest (see *How it works* below).
 
 ### 🧪 Workshop & talk demo repos: [Demo Studio](https://nomadicmehul.dev/demo-studio.html)
 
 Creates a separate GitHub repo for a workshop or talk demo, e.g. `github.com/nomadicmehul/2027-kubecon-europe-claude-agents`. Fill in the title, event, type, date (calendar), location, speakers, topics, an About text, links, the event or speaker **poster** and any **files**.
 
-**Recommended: Connect GitHub** (button at the top; same token as the Content Studio, see [The GitHub token](#-the-github-token--security)). Then you pick the poster and files right on the page, and **Create repo & publish** creates the repo from the template, uploads everything in one commit and waits until the README is built. **Update a repo** works the same way (and can see private repos). *Disconnect* removes the token.
+**Recommended: Connect GitHub** (button at the top; same token as the Content Studio, see [The GitHub token](#-the-github-token--security)). Then you pick the poster and files right on the page, and **Create repo & publish** creates the repo from the template, uploads everything in one commit and waits until the README is built. **Update a repo** works the same way (and can see private repos). *Private* needs a token with the full `repo` scope, so it's greyed out with a `public_repo` token. *Disconnect* removes the token.
 
 **Without a token** you finish on GitHub:
 
 1. **Create on GitHub**: opens GitHub's new-repo page with the name and description filled in, from the `event-demo-template` repo. Click *Create repository*; the page notices when it exists.
-2. **Add details on GitHub**: opens a filled-in issue in the new repo. Drag in the poster and files, submit. The repo's own workflow writes `event.json`, saves files to `event/`, and generates the top of the README (poster, date, location, links, about, files, gallery). Everything under **## Demo** in the README is yours and never overwritten.
+2. **Add details on GitHub**: opens a filled-in issue in the new repo (if the About text is too long for a link, the details are copied to your clipboard instead: paste them into the issue). Drag in the poster and files, submit. The repo's own workflow writes `event.json`, saves files to `event/`, and generates the top of the README (poster, date, location, links, about, files, gallery). Everything under **## Demo** in the README is yours and never overwritten.
 3. *(optional)* **Open in Content Studio**: adds the event to the speaking page with the repo as its code link.
 
 **Update a repo** lists your demo repos (descriptions starting with 🎤), loads the current `event.json`, and sends only what changed. Inside each repo there's also an **Event info** issue form, and editing `event.json` by hand re-renders the README.
@@ -53,14 +53,20 @@ The template's files live in this repo at [`.github/event-repo-template/`](.gith
    ```
 3. In that repo: **Settings → General → ✓ Template repository**.
 
-After changing the template, push it again the same way (`git push --force`); repos already created keep their own copy.
+After changing the template, push the changes on top of its history:
+```bash
+tmp=$(mktemp -d) && git clone https://github.com/nomadicmehul/event-demo-template.git "$tmp" \
+  && rsync -a --delete --exclude .git .github/event-repo-template/ "$tmp"/ && cd "$tmp" \
+  && git add -A && git commit -m "Update from the site repo" && git push
+```
+Repos already created keep their own copy; copy changed files into them by hand if they need the fix.
 </details>
 
 ### 🔐 The GitHub token & security
 
-Both studios use one **classic personal access token with only the `public_repo` scope** ([create one](https://github.com/settings/tokens/new?scopes=public_repo&description=Studios+%28nomadicmehul.dev%29); an expiry date such as 90 days is a good idea).
+All three studios (Content, Demo and Links) use one **classic personal access token with only the `public_repo` scope** ([create one](https://github.com/settings/tokens/new?scopes=public_repo&description=Studios+%28nomadicmehul.dev%29); an expiry date such as 90 days is a good idea).
 
-- **Where it lives:** only in that browser (`localStorage`, or only until the tab closes if you untick *Remember on this device*). It's never committed and only ever sent to `api.github.com`. *Disconnect* removes it from the browser.
+- **Where it lives:** only in that browser (`localStorage`, or only until the tab closes if you untick *Remember on this device*). It's never committed and only ever sent to `api.github.com`. *Disconnect* removes it from the browser. A saved token is only forgotten when GitHub says it's no longer valid; a network hiccup or GitHub outage keeps it.
 - **Revoke any time** at [github.com/settings/tokens](https://github.com/settings/tokens); it stops working immediately. The studios link there, and warn if a token has more scopes than `public_repo`.
 - **The repo being public is fine.** The pages contain no secrets. A token only works for repos its owner can write to, and GitHub enforces that on its servers, so someone opening the studios with **their own** token can't publish to this repo (they'd only reach their own repos). The studios also refuse tokens that don't belong to the owner.
 - **Issue forms:** only issues opened by the repo owner are processed, here and in every demo repo. Pull requests from forks change nothing unless you merge them.
@@ -69,7 +75,7 @@ Both studios use one **classic personal access token with only the `public_repo`
 
 ### 🔗 Link-in-bio: [nomadicmehul.dev/connect](https://nomadicmehul.dev/connect)
 
-One link for every bio (Instagram, X, conference badges, slides). It lists socials, featured links and site pages, plus a **Latest** section that fills itself from the newest talk (or next upcoming one) and the newest Medium post. Edit it in **[Links Studio](https://nomadicmehul.dev/links-studio.html)**: forms for your profile, social icons and link sections, with a live phone preview. Connected with the same GitHub token as the Content Studio, **Publish to site** saves and deploys in one click; without a token it copies the result and opens GitHub's editor for you to paste and commit. (Or edit [`data/links.json`](data/links.json) by hand.) A link with no URL isn't shown, so you can park entries until you have the link.
+One link for every bio (Instagram, X, conference badges, slides). It lists socials, featured links and site pages, plus a **Latest** section that fills itself from the newest talk (or next upcoming one) and the newest Medium post. Edit it in **[Links Studio](https://nomadicmehul.dev/links-studio.html)**: forms for your profile, social icons and link sections, with a live phone preview. Connected with the same GitHub token as the Content Studio, it loads the current file straight from GitHub and **Publish to site** saves and deploys in one click (it refuses if the file was changed on GitHub meanwhile, and links to site pages or `assets/` files are checked first); without a token it copies the result and opens GitHub's editor for you to paste and commit. (Or edit [`data/links.json`](data/links.json) by hand.) A link with no URL isn't shown, so you can park entries until you have the link.
 
 ### 👉 Everything else: [MANAGE.md](https://github.com/nomadicmehul/nomadicmehul.github.io/blob/main/MANAGE.md)
 
@@ -134,8 +140,8 @@ Each demo repo made by the Demo Studio has its own **Event info** workflow: it t
 - **Terminal prompt navigation** — `root@you:~#` with colored segments and blinking cursor
 - **Matrix rain background** — animated canvas with falling code characters
 - **CRT scanline overlay** — subtle retro terminal aesthetic
-- **4 complete pages** — Home (portfolio), Speaking (timeline), Projects (grid), Blog (Medium)
-- **2 admin tools** — Content Studio (speaking events) and Demo Studio (a repo per workshop/talk demo), both plain pages on the site
+- **5 complete pages** — Home (portfolio), Speaking (timeline), Projects (grid), Blog (Medium), Connect (link-in-bio)
+- **3 admin tools** — Content Studio (speaking events), Demo Studio (a repo per workshop/talk demo) and Links Studio (the link-in-bio page), all plain pages on the site
 - **Fully responsive** — works on desktop, tablet, and mobile
 - **Dark mode only** — because terminals don't do light mode
 - **Data-driven** — speaking, projects, testimonials and blog posts live in `data/*.json`
@@ -143,7 +149,7 @@ Each demo repo made by the Demo Studio has its own **Event info** workflow: it t
 - **Upcoming talks** — events dated today or later automatically show in a "Next up" panel on the home page and an **Upcoming** tab / **Coming up** section (ticket cards with a countdown) on the speaking page
 - **Accessible** — skip-to-content, ARIA labels, focus states, reduced motion support
 - **Zero dependencies** — pure HTML, CSS, and vanilla JS (no build tools needed)
-- **Custom 404 page** — `bash: page_not_found: command not found`
+- **Custom 404 page** — `bash: page_not_found: No such file or directory`
 
 ## Quick Start
 
@@ -190,7 +196,8 @@ Open `http://localhost:8000` and start customizing.
 | `speaking.html` | Page title and description |
 | `projects.html` | Page title and description |
 | `CNAME` | Your custom domain (delete it to use `yourusername.github.io`) |
-| `studio.html` (`REPO`, `OWNER`), `demo-studio.html` (`OWNER`) | Your GitHub user and site repo; the studios only accept that owner's token |
+| `studio.html`, `links-studio.html` (`REPO`, `OWNER`), `demo-studio.html` (`OWNER`) | Your GitHub user and site repo; the studios only accept that owner's token |
+| `connect.html` (`PAGE_URL`, canonical and `og:url`) | Your link-in-bio URL |
 | `.github/scripts/issue_to_data.py` (`SITE`), `build_manage.py` (`STUDIO_URL`) | Your site's URL, used in issue comments and MANAGE.md |
 | `.github/ISSUE_TEMPLATE/config.yml`, this README | Links that point at `nomadicmehul/nomadicmehul.github.io`; replace with your repo |
 
@@ -299,6 +306,7 @@ The easy way is the [Add speaking event](https://github.com/nomadicmehul/nomadic
 │   ├── events/             # Event files: <year>/<date>-<event-name>/slides.pdf (managed by the workflows)
 │   ├── og-image.png        # 1200×630 link-preview image (generated from .github/og-card/)
 │   ├── favicon.svg         # Terminal prompt favicon
+│   ├── apple-touch-icon.png # 180×180 home-screen icon (iPhone/iPad)
 │   └── Mehul_Patel_Resume.pdf
 └── data/
     ├── projects.json       # Projects data
@@ -344,7 +352,9 @@ Speaking events, projects, testimonials and blog posts load from JSON files in `
 - ARIA labels on navigation and landmarks
 - `role="navigation"` and `role="contentinfo"` semantic roles
 - Visible focus states (green outline) for keyboard navigation
-- `prefers-reduced-motion` support on every page: animations and transitions are switched off
+- Menu and filter buttons announce their state (`aria-expanded`, `aria-pressed`), result counts are read out as they change, and the home page's mobile menu closes with Escape
+- `prefers-reduced-motion` support on every page: animations and transitions are switched off, and the testimonial strip stops scrolling (it also pauses while a card has keyboard focus)
+- Text colors meet WCAG AA contrast on the dark background; decorative icons are hidden from screen readers
 - Semantic `<main>`, `<nav>`, `<footer>` structure
 
 ## Deployment
