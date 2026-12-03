@@ -25,9 +25,10 @@
     <meta name="theme-color" content="#0a0e17">
 
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
     <style>
@@ -37,7 +38,7 @@
             --term-purple: #c084fc; --term-blue: #60a5fa;
             --bg-primary: #0a0e17; --bg-secondary: #0f1623; --bg-tertiary: #151d2e;
             --bg-card: #111827; --bg-card-hover: #1a2332; --bg-elevated: #1e293b;
-            --text-primary: #e2e8f0; --text-secondary: #94a3b8; --text-muted: #64748b;
+            --text-primary: #e2e8f0; --text-secondary: #94a3b8; --text-muted: #8492a6;
             --border-default: #1e293b; --border-hover: #334155;
             --border-accent: rgba(74, 222, 128, 0.3);
             --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -152,6 +153,7 @@
         /* ===== States ===== */
         .loading { text-align: center; font-family: var(--font-mono); color: var(--text-muted); font-size: 0.85rem; padding: 32px 0; }
         .loading::after { content: '_'; animation: blink 1s step-end infinite; }
+        .loading.load-error::after { content: none; }
         @keyframes blink { 50% { opacity: 0; } }
 
         .toast {
@@ -194,7 +196,7 @@
 
     <main class="page">
         <button class="share-btn" id="share" type="button" aria-label="Share this page" title="Share">
-            <i class="fas fa-share-nodes"></i>
+            <i class="fas fa-share-nodes" aria-hidden="true"></i>
         </button>
         <div id="app"><p class="loading">loading links</p></div>
         <footer class="footer">
@@ -262,7 +264,7 @@
         function linkCard({ url, label, description, icon, highlight, kicker, thumb, extraClass = '' }) {
             const media = thumb
                 ? `<img class="link-thumb" src="${safeUrl(thumb)}" alt="" loading="lazy">`
-                : `<span class="link-icon"><i class="${esc(icon || brandOf(url)[1])}"></i></span>`;
+                : `<span class="link-icon"><i class="${esc(icon || brandOf(url)[1])}" aria-hidden="true"></i></span>`;
             return `<a class="link fade ${highlight ? 'highlight' : ''} ${extraClass}" href="${safeUrl(url)}"${anchorAttrs(url)}>
                 ${media}
                 <span class="link-body">
@@ -300,7 +302,9 @@
                 const p = [...posts].sort((a, b) => String(b.pubDate).localeCompare(String(a.pubDate)))[0];
                 if (!p) return '';
                 return linkCard({
-                    url: p.link, label: p.title, thumb: p.thumbnail, icon: 'fab fa-medium',
+                    url: p.link, label: p.title, icon: 'fab fa-medium',
+                    // a 56px thumbnail: ask Medium's CDN for a small copy, not the feed's 1024px original
+                    thumb: p.thumbnail && String(p.thumbnail).replace(/^(https:\/\/cdn-images-1\.medium\.com\/)(?:max\/\d+|v2\/resize:fit:\d+)\//, '$1v2/resize:fit:160/'),
                     kicker: ['Latest article', p.readTime].filter(Boolean).join(' · '),
                     description: fmtDate(p.pubDate), extraClass: 'auto',
                 });
@@ -319,7 +323,7 @@
         async function load() {
             try { render(await fetchJson('data/links.json')); }
             catch {
-                document.getElementById('app').innerHTML = `<p class="loading" style="animation:none">Couldn't load links. Visit <a href="index.html" style="color:var(--term-green)">nomadicmehul.dev</a></p>`;
+                document.getElementById('app').innerHTML = `<p class="loading load-error">Couldn't load links. Visit <a href="index.html" style="color:var(--term-green)">nomadicmehul.dev</a></p>`;
             }
         }
 
@@ -331,7 +335,7 @@
             const socials = (data.socials || []).filter(s => !s.hidden && s.url).map(s => {
                 const [, icon, color] = brandOf(s.url);
                 return `<a class="social" href="${safeUrl(s.url)}"${anchorAttrs(s.url)} aria-label="${esc(s.label)}" title="${esc(s.label)}"${color ? ` style="--brand:${esc(color)}"` : ''}>
-                    <i class="${esc(s.icon || icon)}"></i></a>`;
+                    <i class="${esc(s.icon || icon)}" aria-hidden="true"></i></a>`;
             }).join('');
 
             const sections = await Promise.all((data.sections || []).map(async s => {
@@ -401,7 +405,8 @@
             let w, h, drops;
             function resize() {
                 w = canvas.width = innerWidth; h = canvas.height = innerHeight;
-                drops = Array(Math.floor(w / 14)).fill(1);
+                const cols = Math.floor(w / 14);   // URL-bar resizes on phones keep the rain going
+                if (!drops || drops.length !== cols) drops = Array(cols).fill(1);
             }
             function draw() {
                 ctx.fillStyle = 'rgba(10, 14, 23, 0.06)'; ctx.fillRect(0, 0, w, h);

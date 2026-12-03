@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a0e17">
     <title>Projects — Mehul Patel</title>
     <meta name="description" content="Open-source projects by Mehul Patel — DevOps tools, cloud-native frameworks, AI integrations, and learning resources.">
     <meta name="author" content="Mehul Patel">
@@ -20,9 +21,10 @@
     <meta name="twitter:image:alt" content="Mehul Patel — DevOps &amp; Cloud Expert. Docker Captain, Google Developer Expert, AWS Community Builder, Claude Ambassador. 500+ sessions in 25+ countries.">
     <link rel="canonical" href="https://nomadicmehul.dev/projects.html">
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         :root {
@@ -31,7 +33,7 @@
             --term-purple: #c084fc; --term-blue: #60a5fa;
             --bg-primary: #0a0e17; --bg-secondary: #0f1623; --bg-tertiary: #151d2e;
             --bg-card: #111827; --bg-elevated: #1e293b;
-            --text-primary: #e2e8f0; --text-secondary: #94a3b8; --text-muted: #64748b;
+            --text-primary: #e2e8f0; --text-secondary: #94a3b8; --text-muted: #8492a6;
             --border-default: #1e293b; --border-hover: #334155;
             --border-accent: rgba(74, 222, 128, 0.3);
             --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -85,7 +87,7 @@
         .nav-links a:hover { color: var(--term-green); }
         .nav-links a[aria-current="page"] { color: var(--term-green); }
         .mobile-toggle { display: none; background: none; border: 1px solid var(--border-default); color: var(--text-secondary); padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 1.1rem; }
-        .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 72px; left: 0; right: 0; background: var(--bg-secondary); padding: 24px; border-bottom: 1px solid var(--border-default); gap: 16px; z-index: 999; }
+        @media (max-width: 768px) { .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 72px; left: 0; right: 0; background: var(--bg-secondary); padding: 24px; border-bottom: 1px solid var(--border-default); gap: 16px; z-index: 999; } }
         .btn {
             display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;
             border-radius: 8px; font-weight: 600; font-size: 0.9rem; transition: all 0.2s; border: none; cursor: pointer;
@@ -283,6 +285,10 @@
                 transition-duration: 0.01ms !important;
             }
         }
+        .no-results { grid-column: 1 / -1; text-align: center; padding: 64px 24px; color: var(--text-muted); }
+        .no-results i { font-size: 3rem; margin-bottom: 16px; display: block; color: var(--term-green); opacity: 0.3; }
+        .no-results a { color: var(--term-green); }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     </style>
 </head>
 <body>
@@ -294,22 +300,22 @@
     <nav class="nav" role="navigation" aria-label="Main navigation">
         <div class="container">
             <div class="nav-inner">
-                <a href="index.html" class="nav-logo">
+                <a href="index.html" class="nav-logo" aria-label="Mehul Patel, home">
                     <span class="prompt-user">root</span><span class="prompt-at">@</span><span class="prompt-host">mehul</span><span class="prompt-colon">:</span><span class="prompt-path">~</span><span class="prompt-hash">#</span><span class="cursor-block"></span>
                 </a>
-                <a href="connect.html" class="mobile-connect" aria-label="Connect: all my links"><i class="fas fa-link"></i><span>Connect</span></a>
-                <button class="mobile-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Toggle menu">
-                    <i class="fas fa-bars"></i>
+                <a href="connect.html" class="mobile-connect" aria-label="Connect: all my links"><i class="fas fa-link" aria-hidden="true"></i><span>Connect</span></a>
+                <button class="mobile-toggle" onclick="this.setAttribute('aria-expanded', document.getElementById('nav-links').classList.toggle('open'))" aria-label="Toggle menu" aria-controls="nav-links" aria-expanded="false">
+                    <i class="fas fa-bars" aria-hidden="true"></i>
                 </button>
-                <div class="nav-links">
+                <div class="nav-links" id="nav-links">
                     <a href="index.html">Home</a>
                     <a href="index.html#about">About</a>
                     <a href="speaking.html">Speaking</a>
                     <a href="projects.html" aria-current="page">Projects</a>
                     <a href="blog.html">Blog</a>
-                    <a href="connect.html" class="btn btn-connect" title="All my links"><i class="fas fa-link"></i><span class="cta-label"> Connect</span></a>
-                    <a href="https://github.com/nomadicmehul" target="_blank" class="btn btn-primary" title="GitHub"><i class="fab fa-github"></i><span class="cta-label"> GitHub</span></a>
-                    <a href="https://topmate.io/nomadicmehul" target="_blank" class="btn btn-book" title="Book a session"><i class="fas fa-calendar-check"></i><span class="cta-label"> Book Session</span></a>
+                    <a href="connect.html" class="btn btn-connect" title="All my links"><i class="fas fa-link" aria-hidden="true"></i><span class="cta-label"> Connect</span></a>
+                    <a href="https://github.com/nomadicmehul" target="_blank" rel="noopener" class="btn btn-primary" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i><span class="cta-label"> GitHub</span></a>
+                    <a href="https://topmate.io/nomadicmehul" target="_blank" rel="noopener" class="btn btn-book" title="Book a session"><i class="fas fa-calendar-check" aria-hidden="true"></i><span class="cta-label"> Book Session</span></a>
                 </div>
             </div>
         </div>
@@ -322,9 +328,9 @@
             <h1>Open Source <span class="hl">Projects</span></h1>
             <p>Tools, frameworks, and learning resources I've built to empower the DevOps, cloud-native, and AI community.</p>
             <div class="stats-bar">
-                <div class="stat"><div class="stat-value" id="total-count">0</div><div class="stat-label">Total Projects</div></div>
-                <div class="stat"><div class="stat-value" id="featured-count">0</div><div class="stat-label">Featured</div></div>
-                <div class="stat"><div class="stat-value" id="tech-count">0</div><div class="stat-label">Technologies</div></div>
+                <div class="stat"><div class="stat-value" id="total-count">–</div><div class="stat-label">Total Projects</div></div>
+                <div class="stat"><div class="stat-value" id="featured-count">–</div><div class="stat-label">Featured</div></div>
+                <div class="stat"><div class="stat-value" id="tech-count">–</div><div class="stat-label">Technologies</div></div>
             </div>
         </div>
     </section>
@@ -332,6 +338,7 @@
     <!-- Projects -->
     <section class="projects-section">
         <div class="container">
+            <h2 class="sr-only">All projects</h2>
             <div class="projects-grid" id="projects-container"></div>
         </div>
     </section>
@@ -342,8 +349,8 @@
             <h2>Want to Collaborate?</h2>
             <p>All my projects are open source. Contributions, feedback, and ideas are always welcome.</p>
             <div class="cta-buttons">
-                <a href="https://github.com/nomadicmehul" target="_blank" class="btn btn-white"><i class="fab fa-github"></i> View GitHub Profile</a>
-                <a href="mailto:hello@nomadicmehul.dev" class="btn btn-ghost"><i class="fas fa-envelope"></i> Get in Touch</a>
+                <a href="https://github.com/nomadicmehul" target="_blank" rel="noopener" class="btn btn-white"><i class="fab fa-github" aria-hidden="true"></i> View GitHub Profile</a>
+                <a href="mailto:hello@nomadicmehul.dev" class="btn btn-ghost"><i class="fas fa-envelope" aria-hidden="true"></i> Get in Touch</a>
             </div>
         </div>
     </section>
@@ -352,7 +359,7 @@
 
     <footer class="footer" role="contentinfo">
         <div class="container">
-            <p>&copy; 2026 Mehul Patel &mdash; <span style="color:var(--term-green)">chmod +x</span> life.sh &mdash; <a href="index.html">Back to Home</a> &mdash; <a href="https://buymeacoffee.com/nomadicmehul" target="_blank" rel="noopener noreferrer" style="color:var(--term-amber)">☕ Buy Me a Coffee</a></p>
+            <p>&copy; <span class="copy-year">2026</span> Mehul Patel &mdash; <span style="color:var(--term-green)">chmod +x</span> life.sh &mdash; <a href="index.html">Back to Home</a> &mdash; <a href="https://buymeacoffee.com/nomadicmehul" target="_blank" rel="noopener noreferrer" style="color:var(--term-amber)">☕ Buy Me a Coffee</a></p>
         </div>
     </footer>
 
@@ -373,13 +380,22 @@
                 allProjects = await response.json();
             } catch (e) {
                 console.error('Could not fetch projects.json — run via a local server, not file://', e);
+                showMessage('Couldn\'t load projects &mdash; see them all on <a href="https://github.com/nomadicmehul" target="_blank" rel="noopener">GitHub</a>.');
                 return;
             }
             renderProjects();
         }
 
+        function showMessage(html) {
+            document.querySelectorAll('.stats-bar .stat-value').forEach(el => el.textContent = '–');
+            document.getElementById('projects-container').innerHTML = `<div class="no-results"><i class="fab fa-github" aria-hidden="true"></i><p>${html}</p></div>`;
+        }
+
         function renderProjects() {
-            if (allProjects.length === 0) return;
+            if (!Array.isArray(allProjects) || allProjects.length === 0) {
+                showMessage('No projects listed yet &mdash; see <a href="https://github.com/nomadicmehul" target="_blank" rel="noopener">GitHub</a>.');
+                return;
+            }
 
             const allTech = new Set();
             allProjects.forEach(p => (p.tech || []).forEach(t => allTech.add(t)));
@@ -397,14 +413,14 @@
             container.innerHTML = sorted.map(project => `
                 <div class="project-card">
                     ${project.featured && !allFeatured ? '<span class="featured-badge">Featured</span>' : ''}
-                    <div class="project-icon"><i class="${esc(project.icon || 'fas fa-code-branch')}" style="color:${esc(project.iconColor || 'var(--term-green)')}"></i></div>
+                    <div class="project-icon"><i class="${esc(project.icon || 'fas fa-code-branch')}" aria-hidden="true" style="color:${/^#[0-9a-f]{3,8}$/i.test(project.iconColor) ? project.iconColor : 'var(--term-green)'}"></i></div>
                     <h3>${esc(project.title)}</h3>
                     <p class="desc">${esc(project.description)}</p>
                     <div class="project-tech">
                         ${(project.tech || []).map(t => `<span>${esc(t)}</span>`).join('')}
                     </div>
-                    <a href="${safeUrl(project.repo)}" target="_blank" rel="noopener" class="project-link">
-                        View on GitHub <i class="fas fa-arrow-right"></i>
+                    <a href="${safeUrl(project.repo)}" target="_blank" rel="noopener" class="project-link" aria-label="${esc(project.title)} on GitHub">
+                        View on GitHub <i class="fas fa-arrow-right" aria-hidden="true"></i>
                     </a>
                 </div>
             `).join('');
@@ -412,5 +428,6 @@
 
         loadProjects();
     </script>
+    <script>document.querySelectorAll('.copy-year').forEach(el => el.textContent = new Date().getFullYear());</script>
 </body>
 </html>
