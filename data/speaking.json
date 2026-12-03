@@ -75,7 +75,7 @@
       "Event Organizer"
     ],
     "topics": [
-      "Claude code",
+      "Claude Code",
       "AIOps",
       "AWS",
       "Amazon Bedrock"
@@ -214,11 +214,6 @@
     ],
     "resources": [
       {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://github.com/nomadicmehul/SwasthyaCon-2023"
-      },
-      {
         "type": "code",
         "label": "GitHub Repo",
         "url": "https://github.com/nomadicmehul/SwasthyaCon-2023"
@@ -282,11 +277,6 @@
     ],
     "resources": [
       {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://github.com/nomadicmehul/HackBMU-4.0"
-      },
-      {
         "type": "code",
         "label": "GitHub Repo",
         "url": "https://github.com/nomadicmehul/HackBMU-4.0"
@@ -300,18 +290,13 @@
     "year": 2021,
     "date": "2021-03-07",
     "title": "Software Freedom Day 2021",
-    "location": "Global (Virtual)",
+    "location": "Virtual",
     "topics": [
       "FOSS",
       "Open Source",
       "Community"
     ],
     "resources": [
-      {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://github.com/nomadicmehul/software-freedom-day-2021"
-      },
       {
         "type": "code",
         "label": "GitHub Repo",
@@ -326,18 +311,13 @@
     "year": 2020,
     "date": "2020-10-09",
     "title": "Hacktoberfest 2020",
-    "location": "Global (Virtual)",
+    "location": "Virtual",
     "topics": [
       "Hacktoberfest",
       "Open Source",
       "Git"
     ],
     "resources": [
-      {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://github.com/nomadicmehul/Hacktoberfest-2020"
-      },
       {
         "type": "code",
         "label": "GitHub Repo",
@@ -360,11 +340,6 @@
     ],
     "resources": [
       {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://github.com/nomadicmehul/Merge-Intern-Webinar"
-      },
-      {
         "type": "code",
         "label": "GitHub Repo",
         "url": "https://github.com/nomadicmehul/Merge-Intern-Webinar"
@@ -385,11 +360,6 @@
       "Security"
     ],
     "resources": [
-      {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://github.com/nomadicmehul/AppSec-Days-Summer-of-Security"
-      },
       {
         "type": "code",
         "label": "GitHub Repo",
@@ -412,11 +382,6 @@
     ],
     "resources": [
       {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://github.com/nomadicmehul/SecurityVue-India-Webinar"
-      },
-      {
         "type": "code",
         "label": "GitHub Repo",
         "url": "https://github.com/nomadicmehul/SecurityVue-India-Webinar"
@@ -438,11 +403,6 @@
     ],
     "resources": [
       {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://github.com/nomadicmehul/The-Hackers-Meetup-India-Webinar"
-      },
-      {
         "type": "code",
         "label": "GitHub Repo",
         "url": "https://github.com/nomadicmehul/The-Hackers-Meetup-India-Webinar"
@@ -463,11 +423,6 @@
       "DevOps"
     ],
     "resources": [
-      {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://github.com/nomadicmehul/HackerU-India-Webinar"
-      },
       {
         "type": "code",
         "label": "GitHub Repo",
@@ -510,11 +465,6 @@
       "Workshop"
     ],
     "resources": [
-      {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://github.com/nomadicmehul/Hello-Rust"
-      },
       {
         "type": "code",
         "label": "GitHub Repo",
@@ -579,11 +529,6 @@
     ],
     "resources": [
       {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://github.com/nomadicmehul/Serverless-Auckland-Meetup"
-      },
-      {
         "type": "code",
         "label": "GitHub Repo",
         "url": "https://github.com/nomadicmehul/Serverless-Auckland-Meetup"
@@ -604,11 +549,6 @@
       "Security"
     ],
     "resources": [
-      {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://github.com/nomadicmehul/OWASP-New-Zealand-Day-2019"
-      },
       {
         "type": "code",
         "label": "GitHub Repo",
@@ -631,11 +571,6 @@
     ],
     "resources": [
       {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://github.com/nomadicmehul/TRU-OPEN-SOURCE-CLUB"
-      },
-      {
         "type": "code",
         "label": "GitHub Repo",
         "url": "https://github.com/nomadicmehul/TRU-OPEN-SOURCE-CLUB"
@@ -656,11 +591,6 @@
       "DevOps"
     ],
     "resources": [
-      {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://github.com/nomadicmehul/Hackference-India-2018"
-      },
       {
         "type": "code",
         "label": "GitHub Repo",
@@ -704,11 +634,6 @@
     ],
     "resources": [
       {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://github.com/nomadicmehul/OpenAlt-2018"
-      },
-      {
         "type": "code",
         "label": "GitHub Repo",
         "url": "https://github.com/nomadicmehul/OpenAlt-2018"
@@ -717,6 +642,27 @@
     "role": "Speaker",
     "added": "2026-02-18",
     "updated": "2026-03-30"
+  },
+  {
+    "year": 2018,
+    "date": "2018-10-26",
+    "title": "Mozilla Festival 2018",
+    "location": "London, UK",
+    "topics": [
+      "MozFest",
+      "Open Web",
+      "Privacy"
+    ],
+    "resources": [
+      {
+        "type": "code",
+        "label": "GitHub Repo",
+        "url": "https://github.com/nomadicmehul/MozFest-2018"
+      }
+    ],
+    "role": "Speaker",
+    "added": "2026-02-18",
+    "updated": "2026-03-28"
   },
   {
     "year": 2018,
@@ -729,11 +675,6 @@
       "Cloud"
     ],
     "resources": [
-      {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://github.com/nomadicmehul/AllThingsOpen2018"
-      },
       {
         "type": "code",
         "label": "GitHub Repo",
@@ -748,18 +689,13 @@
     "year": 2018,
     "date": "2018-10-19",
     "title": "ServerlessDays Milano",
-    "location": "Milano, Italy",
+    "location": "Milan, Italy",
     "topics": [
       "Serverless",
       "Cloud",
       "Architecture"
     ],
     "resources": [
-      {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://github.com/nomadicmehul/ServerlessDays-Milano"
-      },
       {
         "type": "code",
         "label": "GitHub Repo",
@@ -772,32 +708,6 @@
   },
   {
     "year": 2018,
-    "date": "2018-10-01",
-    "title": "Mozilla Festival 2018",
-    "location": "London, UK",
-    "topics": [
-      "MozFest",
-      "Open Web",
-      "Privacy"
-    ],
-    "resources": [
-      {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://github.com/nomadicmehul/MozFest-2018"
-      },
-      {
-        "type": "code",
-        "label": "GitHub Repo",
-        "url": "https://github.com/nomadicmehul/MozFest-2018"
-      }
-    ],
-    "role": "Speaker",
-    "added": "2026-02-18",
-    "updated": "2026-03-28"
-  },
-  {
-    "year": 2018,
     "date": "2018-09-05",
     "title": "OWASP AppSec Israel 2018",
     "location": "Tel Aviv, Israel",
@@ -807,11 +717,6 @@
       "Security"
     ],
     "resources": [
-      {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://github.com/nomadicmehul/OWASP-s-AppSec-Israel-2018"
-      },
       {
         "type": "code",
         "label": "GitHub Repo",
@@ -833,11 +738,6 @@
       "Architecture"
     ],
     "resources": [
-      {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://medium.com/@nomadicmehul/serverlessdays-auckland-2018-8e3a78e8793e"
-      },
       {
         "type": "blog",
         "label": "Blog Post",
@@ -881,11 +781,6 @@
     ],
     "resources": [
       {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://github.com/nomadicmehul/devconfIN"
-      },
-      {
         "type": "code",
         "label": "GitHub Repo",
         "url": "https://github.com/nomadicmehul/devconfIN"
@@ -906,11 +801,6 @@
       "University"
     ],
     "resources": [
-      {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://github.com/nomadicmehul/Rust-Hacks-at-Cummins"
-      },
       {
         "type": "code",
         "label": "GitHub Repo",
@@ -933,11 +823,6 @@
     ],
     "resources": [
       {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://github.com/nomadicmehul/GNUnify-2018"
-      },
-      {
         "type": "code",
         "label": "GitHub Repo",
         "url": "https://github.com/nomadicmehul/GNUnify-2018"
@@ -958,11 +843,6 @@
       "Workshop"
     ],
     "resources": [
-      {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://github.com/nomadicmehul/DevHost18"
-      },
       {
         "type": "code",
         "label": "GitHub Repo",
@@ -1020,7 +900,7 @@
   },
   {
     "year": 2017,
-    "date": "2017-10-01",
+    "date": "2017-10-27",
     "title": "Mozilla Festival London 2017",
     "location": "London, UK",
     "topics": [
@@ -1058,7 +938,7 @@
     "year": 2017,
     "date": "2017-06-01",
     "title": "Rain Of Rust - Global Campaign",
-    "location": "Global",
+    "location": "Virtual",
     "topics": [
       "Rust",
       "Mozilla",
@@ -1080,11 +960,6 @@
       "Mozilla"
     ],
     "resources": [
-      {
-        "type": "event",
-        "label": "Event Page",
-        "url": "https://blog.mozillaindia.org/1761"
-      },
       {
         "type": "blog",
         "label": "Blog Post",
