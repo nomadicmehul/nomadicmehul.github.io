@@ -127,7 +127,7 @@ Grouped by event date. [➕ Add speaking event](https://github.com/nomadicmehul/
 
 | Date | Event | Location | Resources | Updated | |
 |---|---|---|---|---|---|
-| 2026-12-06 | Gift-city Gandhinagar \| Claude Code Build Day | Gandhinagar, India | event, code | 2026-12-06 | [✏️ Update](https://github.com/nomadicmehul/nomadicmehul.github.io/issues/new?template=update-speaking-event.yml&entry=Gift-city%20Gandhinagar%20%7C%20Claude%20Code%20Build%20Day%20%282026-12-06%29&title=%5Bedit%5D%20Gift-city%20Gandhinagar%20%7C%20Claude%20Code%20Build%20Day%20%282026-12-06%29) · [🗑️ Remove](https://github.com/nomadicmehul/nomadicmehul.github.io/issues/new?template=update-speaking-event.yml&entry=Gift-city%20Gandhinagar%20%7C%20Claude%20Code%20Build%20Day%20%282026-12-06%29&action=Remove&title=%5Bremove%5D%20Gift-city%20Gandhinagar%20%7C%20Claude%20Code%20Build%20Day%20%282026-12-06%29) |
+| 2026-12-06 | Gift-city Gandhinagar \| Claude Code Build Day | Gandhinagar, India | event, code, slides | 2026-12-06 | [✏️ Update](https://github.com/nomadicmehul/nomadicmehul.github.io/issues/new?template=update-speaking-event.yml&entry=Gift-city%20Gandhinagar%20%7C%20Claude%20Code%20Build%20Day%20%282026-12-06%29&title=%5Bedit%5D%20Gift-city%20Gandhinagar%20%7C%20Claude%20Code%20Build%20Day%20%282026-12-06%29) · [🗑️ Remove](https://github.com/nomadicmehul/nomadicmehul.github.io/issues/new?template=update-speaking-event.yml&entry=Gift-city%20Gandhinagar%20%7C%20Claude%20Code%20Build%20Day%20%282026-12-06%29&action=Remove&title=%5Bremove%5D%20Gift-city%20Gandhinagar%20%7C%20Claude%20Code%20Build%20Day%20%282026-12-06%29) |
 
 #### November 2026
 
