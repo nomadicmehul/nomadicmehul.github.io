@@ -1,6 +1,38 @@
 [
   {
     "year": 2026,
+    "date": "2026-12-13",
+    "title": "Build with Gemini 4",
+    "location": "Gandhinagar, India",
+    "role": [
+      "Speaker"
+    ],
+    "topics": [
+      "Cloud",
+      "AI Agents",
+      "Workshop",
+      "Gemini",
+      "Gemini 4",
+      "Build with Gemini 4",
+      "Community",
+      "Google Deep Mind",
+      "Google Cloud"
+    ],
+    "resources": [
+      {
+        "type": "event",
+        "label": "Event Page",
+        "url": "https://luma.com/laeqaihv"
+      },
+      {
+        "type": "code",
+        "label": "GitHub Repo",
+        "url": "https://github.com/nomadicmehul/2026-build-with-gemini-4-build-with-gemini-4"
+      }
+    ]
+  },
+  {
+    "year": 2026,
     "date": "2026-12-06",
     "title": "Gift-city Gandhinagar | Claude Code Build Day",
     "location": "Gandhinagar, India",
