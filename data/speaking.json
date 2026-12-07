@@ -43,6 +43,32 @@
   },
   {
     "year": 2026,
+    "date": "2026-11-30",
+    "title": "Ahmedabad | Claude Fable 5.2 Build Day",
+    "location": "Ahmedabad, India",
+    "role": [
+      "Mentor"
+    ],
+    "topics": [
+      "Security",
+      "Claude Code",
+      "AI Agents",
+      "Fable 5.2",
+      "claude",
+      "Anthropic",
+      "Docker sandbox",
+      "Builders Day"
+    ],
+    "resources": [
+      {
+        "type": "event",
+        "label": "Event Page",
+        "url": "https://luma.com/claude-5j11"
+      }
+    ]
+  },
+  {
+    "year": 2026,
     "date": "2026-11-05",
     "title": "Berlin | Claude Code Meetup",
     "location": "Berlin, Germany",
