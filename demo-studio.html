@@ -810,13 +810,30 @@
         // same as clean_name() in event_info.py: "Hand out (final).PDF" → "Hand-out-final.pdf"
         const cleanPart = s => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9._-]+/g, '-').replace(/-{2,}/g, '-').replace(/^[-.]+|[-.]+$/g, '');
         const cleanName = n => (cleanPart(n.replace(/\.[^.]*$/, '')) || 'file') + cleanPart(ext(n)).replace(/^(?=.)/, '.');
+        // "a-b-c" contains "b-c" as whole words
+        const hasWords = (a, b) => !!b && `-${a}-`.includes(`-${b}-`);
+        // event + title + year, without saying anything twice:
+        //   "Build with Gemini 4" + "Build with Gemini 4", 2026     → 2026-build-with-gemini-4
+        //   "Claude Code Build Day" + "Claude Code workshop", 2026  → 2026-claude-code-build-day-workshop
+        //   "KubeCon Europe 2027" + "Claude agents"                 → kubecon-europe-2027-claude-agents
         function suggestedRepo() {
-            const base = slug([state.event, state.title].filter(Boolean).join(' '));
+            const e = slug(state.event, 160), t = slug(state.title, 160);
+            let words;
+            if (!e || hasWords(t, e)) words = t ? t.split('-') : [];        // the title already names the event (or they're the same)
+            else if (!t || hasWords(e, t)) words = e.split('-');            // the event name already contains the title
+            else {
+                const seen = new Set(e.split('-'));
+                words = [...e.split('-'), ...t.split('-').filter(w => /^\d+$/.test(w) || !seen.has(w))];   // numbers stay ("Lab 2")
+            }
+            if (!words.length) return '';
             const year = state.date.slice(0, 4);
-            return base && year && !base.includes(year) ? slug(`${year} ${base}`) : base;
+            if (year && !words.some(w => /^(19|20)\d\d$/.test(w))) words.unshift(year);   // the event's own year wins ("KubeCon Europe 2027")
+            return slug(words.join(' '));
         }
         function description(s = state) {
-            const d = `${MARK}${s.type || 'Demo'}: ${(s.title || '').trim()}` + ((s.event || '').trim() ? ` — ${s.event.trim()}` : '') + (s.date ? ` (${s.date})` : '');
+            const title = (s.title || '').trim(), event = (s.event || '').trim();
+            // the event only when it adds something: not "Build with Gemini 4 — Build with Gemini 4"
+            const d = `${MARK}${s.type || 'Demo'}: ${title}` + (event && !hasWords(slug(title, 400), slug(event, 400)) ? ` — ${event}` : '') + (s.date ? ` (${s.date})` : '');
             return d.slice(0, 340);
         }
         function headers(extra = {}) {
