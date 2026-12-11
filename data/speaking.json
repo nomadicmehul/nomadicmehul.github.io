@@ -105,6 +105,39 @@
   },
   {
     "year": 2026,
+    "date": "2026-11-28",
+    "title": "Google Cloud Community Day Ahmedabad 2026",
+    "location": "Ahmedabad, India",
+    "role": [
+      "Speaker"
+    ],
+    "topics": [
+      "Open Source",
+      "Google Cloud",
+      "AI Agents",
+      "DevOps",
+      "AIOps",
+      "Cloud run",
+      "Gemini",
+      "Docker",
+      "Docker Sandboxes",
+      "Security"
+    ],
+    "resources": [
+      {
+        "type": "event",
+        "label": "Event Page",
+        "url": "https://gccd26.gdgcloudahmedabad.com/"
+      },
+      {
+        "type": "code",
+        "label": "GitHub Repo",
+        "url": "https://github.com/nomadicmehul/GCCDFest-Ahm-2026"
+      }
+    ]
+  },
+  {
+    "year": 2026,
     "date": "2026-11-05",
     "title": "Berlin | Claude Code Meetup",
     "location": "Berlin, Germany",
