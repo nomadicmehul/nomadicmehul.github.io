@@ -26,6 +26,15 @@
 
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <script>
+        // start the data requests right away and in parallel (not after the stylesheets, one after another);
+        // in ?preview (Links Studio) the links come from the studio, the other two are still used
+        window.EARLY = {};
+        ['data/links.json', 'data/speaking.json', 'data/blog.json'].forEach(p => {
+            if (p === 'data/links.json' && /[?&]preview\b/.test(location.search)) return;
+            (EARLY[p] = fetch(p, { cache: 'no-cache' })).catch(() => {});   // a failure is reported where it's used
+        });
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -155,6 +164,19 @@
         .loading::after { content: '_'; animation: blink 1s step-end infinite; }
         .loading.load-error::after { content: none; }
         @keyframes blink { 50% { opacity: 0; } }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+        /* ===== Loading skeleton (same sizes as the profile and link cards) ===== */
+        .sk { background: linear-gradient(90deg, var(--bg-card) 25%, var(--bg-card-hover) 50%, var(--bg-card) 75%); background-size: 200% 100%; animation: sk-shine 1.4s ease-in-out infinite; border-radius: 10px; }
+        @keyframes sk-shine { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+        .sk-avatar { width: 112px; height: 112px; border-radius: 50%; margin: 0 auto 18px; }
+        .sk-name { width: 190px; height: 30px; margin: 0 auto; }
+        .sk-handle { width: 120px; height: 16px; margin: 8px auto 0; }
+        .sk-whoami { height: 62px; margin: 14px auto 0; }
+        .sk-bio { width: 88%; height: 42px; margin: 14px auto 0; }
+        .sk-socials { display: flex; justify-content: center; gap: 10px; margin: 20px 0 28px; }
+        .sk-social { width: 44px; height: 44px; border-radius: 12px; }
+        .sk-title { width: 140px; height: 14px; margin: 28px 4px 10px; }
+        .sk-card { height: 72px; border-radius: 14px; margin-bottom: 10px; }
 
         .toast {
             position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0;
@@ -177,6 +199,7 @@
         .preview .link:hover { transform: none; }
         @media (prefers-reduced-motion: reduce) {
             .fade { animation: none; opacity: 1; transform: none; }
+            .sk { animation: none; }
             .link, .social, .share-btn { transition: none; }
             .link:hover, .social:hover { transform: none; }
         }
@@ -190,6 +213,10 @@
             .link { padding: 12px 14px; gap: 12px; }
         }
     </style>
+    <!-- Chrome/Edge: start loading a page of this site while the pointer rests on its link, so the click opens it at once -->
+    <script type="speculationrules">
+    { "prerender": [{ "where": { "and": [{ "href_matches": "/*" }, { "not": { "href_matches": "/assets/*" } }, { "not": { "href_matches": "/*studio*" } }] }, "eagerness": "moderate" }] }
+    </script>
 </head>
 <body>
     <canvas id="matrix-bg" aria-hidden="true"></canvas>
@@ -198,7 +225,17 @@
         <button class="share-btn" id="share" type="button" aria-label="Share this page" title="Share">
             <i class="fas fa-share-nodes" aria-hidden="true"></i>
         </button>
-        <div id="app"><p class="loading">loading links</p></div>
+        <div id="app" aria-busy="true">
+            <!-- the page's shape while links.json loads, so it doesn't flash a different-looking page -->
+            <div class="skeleton" aria-hidden="true">
+                <div class="sk sk-avatar"></div><div class="sk sk-name"></div><div class="sk sk-handle"></div>
+                <div class="sk sk-whoami"></div><div class="sk sk-bio"></div>
+                <div class="sk-socials"><div class="sk sk-social"></div><div class="sk sk-social"></div><div class="sk sk-social"></div><div class="sk sk-social"></div><div class="sk sk-social"></div><div class="sk sk-social"></div></div>
+                <div class="sk sk-title"></div><div class="sk sk-card"></div><div class="sk sk-card"></div>
+                <div class="sk sk-title"></div><div class="sk sk-card"></div><div class="sk sk-card"></div>
+            </div>
+            <p class="loading sr-only">loading links</p>
+        </div>
         <footer class="footer">
             <a href="index.html">nomadicmehul.dev</a> &middot; &copy; <span id="year">2026</span> Mehul Patel
         </footer>
@@ -248,7 +285,7 @@
         const anchorAttrs = url => isExternal(url) ? ' target="_blank" rel="noopener"' : '';
 
         const fetched = {};   // one request per file, even when the preview re-renders on every keystroke
-        const fetchJson = path => fetched[path] ||= fetch(path, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(path); return r.json(); });
+        const fetchJson = path => fetched[path] ||= (window.EARLY?.[path] || fetch(path, { cache: 'no-cache' })).then(r => { if (!r.ok) throw new Error(path); return r.json(); });
         // ?preview: Links Studio shows this page in a frame and sends the draft links.json with postMessage
         const PREVIEW = new URLSearchParams(location.search).has('preview');
 
@@ -323,6 +360,7 @@
         async function load() {
             try { render(await fetchJson('data/links.json')); }
             catch {
+                document.getElementById('app').removeAttribute('aria-busy');
                 document.getElementById('app').innerHTML = `<p class="loading load-error">Couldn't load links. Visit <a href="index.html" style="color:var(--term-green)">nomadicmehul.dev</a></p>`;
             }
         }
@@ -348,6 +386,7 @@
             }));
             if (seq !== renderSeq) return;   // a newer render (preview update) finished first
 
+            app.removeAttribute('aria-busy');
             app.innerHTML = `
                 <header class="profile fade">
                     <div class="avatar-wrap">
