@@ -14,7 +14,7 @@ Personal portfolio website for Mehul Patel — a static HTML/CSS/JS site deploye
 - **CSS3** — Custom properties (variables), Grid, Flexbox, animations
 - **Vanilla JS** — Fetch API, IntersectionObserver, Canvas (matrix rain)
 - **Fonts:** Inter (sans-serif), JetBrains Mono (mono) via Google Fonts
-- **Icons:** FontAwesome 6.5.1 via CDN
+- **Icons:** FontAwesome 6.7.2 via CDN, the same version on every page so the stylesheet is cached after the first page (6.5.1 had no Bluesky icon)
 - **No npm/node/build tools** — everything is client-side
 
 ## Project Structure
@@ -210,7 +210,7 @@ Both are run in the same commit by `issue-to-data.yml`, and by `edit-forms.yml` 
 - `icon` is optional: `BRANDS` in `connect.html` guesses icon + hover color from the domain (GitHub, LinkedIn, X, YouTube, Bluesky, Spotify, Apple Podcasts, Telegram, Discord, topmate, …), falling back to a link icon. Socials only use the guess unless `icon` is set.
 - `auto` cards: `next-talk` (soonest upcoming event from speaking.json, else the latest past one; links to `speaking.html`) and `latest-post` (newest in blog.json, with thumbnail). A card is dropped if its data fails to load.
 - **Links Studio** (`links-studio.html`, noindex, linked from both studios): forms for profile, socials (quick-add chips per platform with the profile-URL prefix filled in) and sections (add/move/hide/highlight links, move a link across sections with ↑/↓ at the ends, icon picker, `auto` cards), with `connect.html?preview` in a phone-sized frame as the live preview: the studio `postMessage`s the draft JSON, and in preview mode connect.html renders that instead of fetching, accepts messages only from its same-origin parent, and doesn't navigate on link clicks. `serialize()` writes the same bytes as the file's `json.dumps(indent=2, ensure_ascii=False)` format, so "no changes" is an exact comparison; keys the studio doesn't edit (added by hand) are kept, written after its own, and `auto` cards can be hidden too. With the studio token, the page loads `data/links.json` from `main` via the contents API (not the deployed copy, which lags or stays old after a failed deploy), and **Publish** PUTs it back (refusing if the file changed on GitHub since the page loaded) and waits for `deploy.yml`; without one, it starts from the deployed copy, copies the JSON and opens GitHub's web editor. Links to site pages must be one of `index`, `speaking`, `projects`, `blog`, `connect` `.html` (optional `#anchor`), and `assets/…` paths are checked with a HEAD request. Unsaved edits are kept in `localStorage` (`links-studio-draft-v1`) as `{ base, output }`; if `base` (the file the draft started from) no longer matches, the page asks whether to keep or discard the draft. Its `BRANDS` icon list is a copy of connect.html's: keep them in sync by hand.
-- Both pages load Font Awesome **6.7.2** (not 6.5.1 like the rest of the site): 6.5.1 has no Bluesky icon.
+- **Loading fast:** an inline script at the top of `<head>` starts `links.json`, `speaking.json` and `blog.json` in parallel (`window.EARLY`, used by `fetchJson()`), before the stylesheets; in `?preview` links.json is skipped. Until links.json arrives `#app` shows a skeleton with the page's shape (`.sk`, `aria-busy`), not a bare "loading" line.
 - Section titles render as `$ ls ~/<title-slug>`. The share button uses the native share sheet, or copies `https://nomadicmehul.dev/connect`.
 - `deploy.yml` validates links.json (labels, URL forms, local files/pages exist, `auto` values) and `check_links.py` checks its web links and files.
 - **connect.nomadicmehul.dev** isn't possible from this repo (Pages allows one custom domain per repo); it would need a separate repo with that `CNAME` redirecting to /connect.
@@ -272,6 +272,7 @@ Commits made by workflows with `GITHUB_TOKEN` don't trigger other workflows, so 
 - **What gets published:** `deploy.yml` stages `_site/` with only `*.html`, `data/`, `assets/`, `robots.txt`, `CNAME` and a generated `sitemap.xml`, so README/CLAUDE/MANAGE.md aren't served. A new top-level file the site needs (e.g. `.well-known/`, a favicon at the root) must be added to that staging step.
 - **sitemap.xml** is generated at deploy by `.github/scripts/build_sitemap.py` (checkout with `fetch-depth: 0`): `lastmod` per page = latest commit touching the page or the data it renders. A new public page goes into its `PAGES` list.
 - **Pull requests** run the deploy workflow's validation (and the `_site` staging) but don't upload or deploy; PR runs use their own concurrency group so they never cancel a production deploy. `pages: write` / `id-token: write` are granted only to the deploy job.
+- **Hover prerender:** the public pages (index, speaking, projects, blog, connect, 404) carry an inline `<script type="speculationrules">` (configuration, not code) that lets Chrome/Edge prerender a same-site page while the pointer rests on its link (`eagerness: moderate`), except `/assets/*` and the studios. Other browsers ignore it.
 - **Local dev** — Run `python3 -m http.server 8080` from project root and open `http://localhost:8080`
 
 ## Security notes

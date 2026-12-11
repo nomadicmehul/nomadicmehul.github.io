@@ -92,7 +92,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 
     <!-- Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
     <style>
         /* ===== CSS Variables — Linux Terminal Theme ===== */
@@ -1965,6 +1965,10 @@
         .skip-link:focus { top: 0; }
         *:focus-visible { outline: 2px solid var(--term-green); outline-offset: 2px; }
     </style>
+    <!-- Chrome/Edge: start loading a page of this site while the pointer rests on its link, so the click opens it at once -->
+    <script type="speculationrules">
+    { "prerender": [{ "where": { "and": [{ "href_matches": "/*" }, { "not": { "href_matches": "/assets/*" } }, { "not": { "href_matches": "/*studio*" } }] }, "eagerness": "moderate" }] }
+    </script>
 </head>
 <body>
     <!-- Skip to content (accessibility) -->
