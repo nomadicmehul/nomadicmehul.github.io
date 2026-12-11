@@ -638,6 +638,10 @@
                                     </div>
                                     <div class="help">To rename it or change its visibility, use the repo’s <a id="re-settings" target="_blank" rel="noopener" href="#">Settings</a> on GitHub.</div>
                                 </div>
+                                <div class="field">
+                                    <label class="lbl">--readme</label>
+                                    <div class="help" id="h-readme" style="margin-top:0"></div>
+                                </div>
                             </div>
                             <!-- Both modes: the repo description (starts with 🎤, which is how "Update a repo" finds demo repos) -->
                             <div class="field">
@@ -775,6 +779,8 @@
             other:  { label: 'Link',       icon: 'fas fa-link',              ph: 'https://…', name: 'Other', cls: 'other', upload: true },
         };
         const EMOJI = { event: '🌐', slides: '📑', code: '💻', demo: '▶️', video: '🎥', blog: '✍️', other: '🔗' };
+        const README_START = '<!-- event:start', README_END = '<!-- event:end -->';
+        const STUDIO_URL = 'https://nomadicmehul.dev/demo-studio.html';
         const $ = id => document.getElementById(id);
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const isUrl = s => /^https?:\/\/\S+$/.test(s);
@@ -787,6 +793,7 @@
         let TOPICS = [], REPOS = null, TOKEN = null, LOGIN = '', EXTRA = '', SCOPES = null;
         const PAST_LOCS = {};
         let mode = 'new', original = null, repoName = '', repoNameEdited = false, visibility = 'public';
+        let selfReadme = null;   // update mode, repo without the event-info workflow: { path, text } of its README, which this page then writes
         let repoInfo = null, descSync = true;   // update mode: the picked repo's GitHub data ({ description, private }), and whether to rewrite its description
         let state = blank();
 
@@ -1018,12 +1025,13 @@
                     const repo = await gh(`/repos/${OWNER}/${name}`);
                     if (repo.status === 404) { $('picker-note').textContent = `github.com/${OWNER}/${name} doesn't exist${connected() ? '' : " (or it's private — connect GitHub to see private repos)"}.`; return; }
                     if (repo.ok) info = await repo.json();
-                    $('picker-note').textContent = 'This repo has no event.json yet — fill in the details and save. (It needs the event-info workflow from the template.)';
+                    $('picker-note').textContent = 'This repo has no event.json yet — fill in the details and save.';
                     ev = {};
                 } else if (res.ok) ev = await res.json();
                 else throw new Error(String(res.status));
                 // typed a name that isn't in the list (or the list didn't load): one more call for its description and visibility
                 if (!info) { const repo = await gh(`/repos/${OWNER}/${name}`).catch(() => null); if (repo?.ok) info = await repo.json(); }
+                selfReadme = await loadSelfReadme(info?.name || name).catch(() => undefined);   // undefined: couldn't tell
             } catch (e) {
                 $('picker-note').textContent = e.rate ? "GitHub's API limit is reached (60 requests an hour without login) — connect GitHub or try later." : "Couldn't load event.json from that repo.";
                 return;
@@ -1506,6 +1514,60 @@
             return 'studio.html?' + p;
         }
 
+        // ---------- README section for repos without the event-info workflow ----------
+        // the same output as render() + write_readme() in .github/event-repo-template/.github/scripts/event_info.py
+        // (only the comment on the start marker differs): keep the two in sync
+        const pyQuote = p => p.split('/').map(x => encodeURIComponent(x).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase())).join('/');
+        const href = p => /^https?:\/\//.test(p) ? p : pyQuote(p);
+        function pyDate(iso) {   // strftime("%a, %-d %b %Y")
+            const [y, m, d] = iso.split('-').map(Number), day = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+            return `${'Sun Mon Tue Wed Thu Fri Sat'.split(' ')[day]}, ${d} ${'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[m - 1]} ${y}`;
+        }
+        function readmeBlock(ev, repo) {
+            const title = ev.title || 'Untitled', base = p => p.split('/').pop();
+            const out = [`${README_START} — generated from event.json by Demo Studio (this repo has no event-info workflow); change it at ${STUDIO_URL}?repo=${repo} -->`, ''];
+            if (ev.poster) out.push(`<p align="center"><img src="${href(ev.poster)}" alt="${title} poster" width="760"></p>`, '');
+            out.push(`# ${title}`, '');
+            const meta = [];
+            if (ev.event) meta.push((ev.type ? `**${ev.type}** at ` : '') + `**${ev.event}**`);
+            else if (ev.type) meta.push(`**${ev.type}**`);
+            if (ev.date) meta.push('📅 ' + pyDate(ev.date));
+            if (ev.location) meta.push(`📍 ${ev.location}`);
+            if (meta.length) out.push(meta.join(' · '), '');
+            if (ev.speakers?.length) out.push('🎤 ' + ev.speakers.join(', '), '');
+            const order = Object.keys(LINKS), links = [...(ev.links || [])].sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
+            if (links.length) out.push(links.map(l => `**[${EMOJI[l.type]} ${l.label}](${href(l.url)})**`).join(' · '), '');
+            if (ev.topics?.length) out.push(ev.topics.map(t => '`' + t + '`').join(' '), '');
+            if (ev.about) out.push('## About', '', ev.about, '');
+            const files = ev.files || [], docs = files.filter(p => !isImage(p)), images = files.filter(isImage);
+            if (docs.length) out.push('## Files', '', ...docs.map(p => `- 📎 [${base(p)}](${href(p)})`), '');
+            if (images.length) out.push('## Gallery', '', '<p>' + images.map(p => `<a href="${href(p)}"><img src="${href(p)}" alt="${base(p)}" width="240"></a>`).join(' ') + '</p>', '');
+            return [...out, README_END].join('\n');
+        }
+        // replaces the section between the markers, or puts it on top (move the two marker lines to place it elsewhere)
+        function mergeReadme(text, block) {
+            if (text.includes(README_START) && text.includes(README_END))
+                return text.slice(0, text.indexOf(README_START)) + block + text.slice(text.indexOf(README_END) + README_END.length);
+            return block + '\n\n' + text;
+        }
+        // the README this repo should have, or null when it already has it (or the repo's workflow writes it)
+        function readmePlan() {
+            if (mode !== 'edit' || !selfReadme || !connected() || !state.title.trim()) return null;
+            const want = mergeReadme(selfReadme.text, readmeBlock(plan().ev, repoName));
+            return want === selfReadme.text ? null : want;
+        }
+        // { path, text } of the repo's README ("" if it has none), or null if the repo has the event-info workflow
+        async function loadSelfReadme(repo) {
+            const wf = await gh(`/repos/${OWNER}/${repo}/contents/.github/workflows/event-info.yml`);
+            if (wf.ok) return null;
+            if (wf.status !== 404) throw new Error(String(wf.status));
+            const res = await gh(`/repos/${OWNER}/${repo}/readme`);
+            if (res.status === 404) return { path: 'README.md', text: '' };
+            if (!res.ok) throw new Error(String(res.status));
+            const r = await res.json();
+            return { path: r.path, text: new TextDecoder().decode(Uint8Array.from(atob(r.content.replace(/\s/g, '')), c => c.charCodeAt(0))) };
+        }
+
         // ---------- section 06: the repo description ----------
         // new repo: set from the form on create. Update a repo: offered when the title, type, event or date changed,
         // or when the repo isn't marked 🎤 yet (it wouldn't show in "Update a repo")
@@ -1530,6 +1592,12 @@
             const url = `https://github.com/${OWNER}/${encodeURIComponent(repoName)}`;
             $('repo-hint').textContent = 'on GitHub';
             $('re-name').textContent = repoName; $('re-link').href = url; $('re-settings').href = url + '/settings';
+            const rp = readmePlan();
+            $('h-readme').innerHTML = selfReadme === undefined ? 'Couldn’t check how this repo’s README is built (GitHub API limit)'
+                : !selfReadme ? 'Built by the repo’s <code>event-info</code> workflow after each save'
+                : !connected() ? '<span style="color:var(--term-amber)">This repo has no <code>event-info</code> workflow, so an issue can’t update it. Connect GitHub: Demo Studio then writes the README itself.</span>'
+                : rp ? `<span style="color:var(--term-amber)">The event section (poster, details, files, pictures) ${selfReadme.text.includes(README_START) ? 'is out of date' : 'isn’t in the README yet'}</span> — saved with your changes${selfReadme.text.includes(README_START) ? '' : ', at the top: move its two <code>&lt;!-- event:… --&gt;</code> lines to place it elsewhere'}.`
+                : 'Up to date. This repo has no <code>event-info</code> workflow, so Demo Studio writes it when you save.';
             $('re-vis').hidden = !repoInfo;
             if (repoInfo) {
                 $('re-vis').className = 'vis-pill' + (repoInfo.private ? ' private' : '');
@@ -1573,7 +1641,7 @@
             $('about-count').textContent = state.about.length ? `${state.about.length}/4000` : '';
 
             const b = body(), d = descPlan();
-            const changes = [...b.changes, ...(d.apply ? ['description'] : [])];
+            const changes = [...b.changes, ...(d.apply ? ['description'] : []), ...(readmePlan() ? ['README'] : [])];
             renderRepo(d);
             const linkErrs = Object.keys(errs).filter(k => /^l\d/.test(k)).map(k => errs[k]);
             const items = [
@@ -1613,7 +1681,7 @@
                 $('step2').classList.toggle('off', !(exists || step1Clicked));
                 $('step3').classList.toggle('off', !(exists || step1Clicked));
             } else {
-                setLink('save', ready && b.changes.length > 0, issueUrl(repoName, `[event] ${state.title.trim()}`, b.text));
+                setLink('save', ready && b.changes.length > 0 && !selfReadme, issueUrl(repoName, `[event] ${state.title.trim()}`, b.text));
             }
             $('body-preview').textContent = b.text;
             saveDraft();
@@ -1669,7 +1737,7 @@
         const base64 = file => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = () => rej(r.error); r.readAsDataURL(file); });
 
         // one commit with every change (Git Data API), so the README workflow runs once
-        async function commit(repo, message, { ev, uploads, deletes }, onFile) {
+        async function commit(repo, message, { ev, uploads, deletes }, onFile, extra = []) {
             const info = await call('GET', `/repos/${OWNER}/${repo}`);
             const branch = info.default_branch;
             const ref = await call('GET', `/repos/${OWNER}/${repo}/git/ref/heads/${branch}`);
@@ -1681,6 +1749,7 @@
                 tree.push({ path: u.path, mode: '100644', type: 'blob', sha: blob.sha });
             }
             tree.push({ path: 'event.json', mode: '100644', type: 'blob', content: JSON.stringify(ev, null, 2) + '\n' });
+            extra.forEach(f => tree.push({ path: f.path, mode: '100644', type: 'blob', content: f.content }));
             deletes.forEach(path => tree.push({ path, mode: '100644', type: 'blob', sha: null }));
             let parent = ref.object.sha, baseTree = head.tree.sha;
             for (let attempt = 0; ; attempt++) {
@@ -1733,13 +1802,14 @@
             publishing = true; publishedNew = false; savedEdit = false;
             let saved = false;
             const repo = repoName, creating = mode === 'new' && createdRepo !== repo;
-            const work = plan(), desc = descPlan(), commitIt = mode === 'new' || body().changes.length > 0;
+            const work = plan(), desc = descPlan(), self = mode === 'edit' && !!selfReadme;   // self: this page writes the README
+            const commitIt = mode === 'new' || body().changes.length > 0 || !!readmePlan();
             const steps = [
                 ...(creating ? [{ text: `Create <b>${esc(OWNER)}/${esc(repo)}</b> from the template`, state: 'wait' }, { text: 'Wait for GitHub to set it up', state: 'wait' }] : []),
                 ...(desc.apply ? [{ text: 'Update the repo description', state: 'wait' }] : []),
                 ...(commitIt ? [
-                    { text: work.uploads.length ? `Upload ${work.uploads.length} file${work.uploads.length > 1 ? 's' : ''} and event.json` : 'Save event.json', state: 'wait' },
-                    { text: 'Build the README', state: 'wait' },
+                    { text: (work.uploads.length ? `Upload ${work.uploads.length} file${work.uploads.length > 1 ? 's' : ''} and event.json` : 'Save event.json') + (self ? ' and the README' : ''), state: 'wait' },
+                    ...(self ? [] : [{ text: 'Build the README', state: 'wait' }]),
                 ] : []),
             ];
             let i = 0;
@@ -1769,14 +1839,22 @@
                 }
                 if (commitIt) {
                     run();
+                    // no event-info workflow in this repo: write the README section here, merged into the README as it is now
+                    const extra = [];
+                    if (self) {
+                        const now = await loadSelfReadme(repo);
+                        if (now) extra.push({ path: now.path, content: mergeReadme(now.text, readmeBlock(work.ev, repo)) });
+                    }
                     const sha = await commit(repo, mode === 'new' && creating ? 'event: add event info' : 'event: update event info', work,
-                        (n, total, path) => { steps[i].note = `${n}/${total} · ${esc(path)}`; progress(steps); });
+                        (n, total, path) => { steps[i].note = `${n}/${total} · ${esc(path)}`; progress(steps); }, extra);
                     saved = true;
                     ok(work.uploads.map(u => esc(u.path)).join(', '));
-                    run('the repo’s workflow is writing it');
-                    const wf = await waitForReadme(repo, sha);
-                    if (wf.conclusion !== 'success') throw htmlError(`the workflow failed — <a href="${esc(wf.html_url)}" target="_blank" rel="noopener">see the log</a>`);
-                    ok('');
+                    if (!extra.length) {
+                        run('the repo’s workflow is writing it');
+                        const wf = await waitForReadme(repo, sha);
+                        if (wf.conclusion !== 'success') throw htmlError(`the workflow failed — <a href="${esc(wf.html_url)}" target="_blank" rel="noopener">see the log</a>`);
+                        ok('');
+                    }
                 }
                 $('pub-title').textContent = mode === 'new' ? 'Your demo repo is live' : 'Saved';
                 $('pub-intro').textContent = mode === 'new' ? 'Push your demo code as usual, and write setup steps under ## Demo in the README.'
