@@ -153,6 +153,16 @@
         "type": "code",
         "label": "GitHub Repo",
         "url": "https://github.com/nomadicmehul/GCCDFest-Ahm-2026"
+      },
+      {
+        "type": "archive",
+        "label": "GCCDFest 2026 - From Local to Cloud Run.pptx",
+        "url": "assets/events/2026/2026-11-28-google-cloud-community-day-ahmedabad-2026/archive/GCCDFest-2026-From-Local-to-Cloud-Run.pptx"
+      },
+      {
+        "type": "slides",
+        "label": "Slide Deck",
+        "url": "assets/events/2026/2026-11-28-google-cloud-community-day-ahmedabad-2026/GCCDFest-2026-From-Local-to-Cloud-Run.pdf"
       }
     ],
     "added": "2026-12-11",
