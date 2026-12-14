@@ -70,9 +70,16 @@ def is_url(value):
 
 
 def form_url(value):
-    """A URL from a form field; files dragged into a textarea arrive as [name](url)."""
-    link = re.search(r"\]\((https?://[^)\s]+)\)", value)
+    """A URL from a form field; files dragged into a textarea arrive as [name](url),
+    images as <img alt="name" src="url">."""
+    link = re.search(r"\]\((https?://[^)\s]+)\)", value) or re.search(r"<img\b[^>]*\bsrc=\"(https?://[^\"\s]+)\"", value)
     return link.group(1) if link else value.strip()
+
+
+def file_name(value):
+    """The file name of a dropped file ([name](url) or <img alt="name" ...>), else None."""
+    m = re.match(r"^\s*!?\[([^\]]+)\]\(", value) or re.search(r"<img\b[^>]*\balt=\"([^\"]+)\"", value)
+    return m.group(1).strip() if m else None
 
 
 def parse_date(value):
@@ -150,8 +157,7 @@ def stored_files(text):
     out = []
     for line in text.splitlines():
         if line.strip():
-            name = re.match(r"^\s*!?\[([^\]]+)\]\(", line)
-            out.append({"type": "archive", "label": name.group(1) if name else "Stored file", "url": form_url(line)})
+            out.append({"type": "archive", "label": file_name(line) or "Stored file", "url": form_url(line)})
     return out
 
 
@@ -336,17 +342,20 @@ def apply_resources(entry, add_text, remove_text, errors):
         if not any(r["type"] == rtype for r in resources):
             errors.append(f"No `{rtype}` resource to remove")
         resources[:] = [r for r in resources if r["type"] != rtype]
-    pending = None  # the last "slides |" line still waiting for its file
+    pending = None   # the last "slides |" line still waiting for its file
+    stored = False   # the last line was "archive | …": more files dropped below it are stored too
     for line in add_text.splitlines():
         if not line.strip():
             continue
         parts = [p.strip() for p in line.split("|")]
         if len(parts) == 1 and pending and is_url(form_url(line)):  # file dropped on the next line
             pending["url"] = form_url(line)
-            name = re.match(r"^\s*!?\[([^\]]+)\]\(", line)
-            if pending["type"] == "archive" and name and pending["label"] == RESOURCE_LABELS["archive"]:
-                pending["label"] = name.group(1)   # a stored file is listed by its file name
+            if pending["type"] == "archive" and file_name(line) and pending["label"] == RESOURCE_LABELS["archive"]:
+                pending["label"] = file_name(line)   # a stored file is listed by its file name
             pending = None
+            continue
+        if len(parts) == 1 and stored and is_url(form_url(line)):   # several files dropped at once
+            resources.append({"type": "archive", "label": file_name(line) or RESOURCE_LABELS["archive"], "url": form_url(line)})
             continue
         if len(parts) == 4 and parts[2].startswith("["):  # a dragged-in file whose name has a "|"
             parts = parts[:2] + ["|".join(parts[2:])]
@@ -354,10 +363,10 @@ def apply_resources(entry, add_text, remove_text, errors):
             errors.append(f"Can't read resource `{line.strip()}` — use `type | url` or `type | label | url`")
             continue
         rtype = parts[0].lower()
+        stored = rtype == "archive"
         label = parts[1] if len(parts) == 3 else RESOURCE_LABELS.get(rtype, rtype.title())
-        name = re.match(r"^\s*!?\[([^\]]+)\]\(", parts[-1])
-        if rtype == "archive" and len(parts) == 2 and name:
-            label = name.group(1)   # a stored file is listed by its file name
+        if stored and len(parts) == 2 and file_name(parts[-1]):
+            label = file_name(parts[-1])   # a stored file is listed by its file name
         resources.append({"type": rtype, "label": label, "url": form_url(parts[-1])})
         if not resources[-1]["url"]:
             pending = resources[-1]

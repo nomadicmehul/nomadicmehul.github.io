@@ -98,7 +98,8 @@ def place(data, name, dest):
     return target.relative_to(ROOT).as_posix()
 
 
-def download(url, dest, rtype):
+def download(url, dest, rtype, hint=None):
+    """Save an issue attachment in dest; hint names a pasted image that has no file name (a stored file's label)."""
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=120) as resp:
         data = resp.read(MAX_BYTES + 1)
@@ -107,7 +108,8 @@ def download(url, dest, rtype):
     if len(data) > MAX_BYTES:
         raise ValueError("file is over 95 MB — host it elsewhere and paste the URL")
     if not Path(name).suffix:  # pasted images arrive as .../assets/<uuid>
-        name = rtype + (mimetypes.guess_extension(ctype) or "")
+        ext, base = mimetypes.guess_extension(ctype) or "", hint or rtype
+        name = base if ext and base.lower().endswith(ext) else base + ext
     return place(data, clean_name(name), dest)
 
 
@@ -125,7 +127,7 @@ def organize(entry, errors, warnings=None):
         try:
             if ATTACHMENT.match(url):
                 try:
-                    r["url"] = download(url, dest, r["type"])
+                    r["url"] = download(url, dest, r["type"], r.get("label") if r["type"] == ARCHIVE else None)
                 except (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError, ValueError) as e:  # network, HTTP status, too big
                     if warnings is None:
                         raise

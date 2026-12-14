@@ -801,17 +801,24 @@
                 if (b.dataset.act === 'upload') { const r = state.resources[i]; r.upload = !r.upload; r.file = null; if (r.upload) r.url = ''; }
                 renderResources(); update();
             });
-            const setFile = (row, file) => {
-                if (!file) return;
-                if (file.size > MAX_FILE) { toast(`${file.name} is over 25 MB — host it elsewhere and paste the URL`); return; }
-                Object.assign(state.resources[row.dataset.i], { upload: true, url: '', file });
+            // a stored-file row takes several files at once: the first fills the row, each other one gets its own row below it
+            const setFiles = (row, list) => {
+                const i = Number(row.dataset.i), r = state.resources[i];
+                let files = [...(list || [])];
+                if (!RES[r.type]?.stored) files = files.slice(0, 1);
+                const big = files.filter(f => f.size > MAX_FILE);
+                if (big.length) toast(`${big.map(f => f.name).join(', ')} ${big.length > 1 ? 'are' : 'is'} over 25 MB — host ${big.length > 1 ? 'them' : 'it'} elsewhere and paste the URL`);
+                files = files.filter(f => f.size <= MAX_FILE);
+                if (!files.length) return;
+                Object.assign(r, { upload: true, url: '', file: files[0] });
+                state.resources.splice(i + 1, 0, ...files.slice(1).map(file => ({ type: r.type, label: '', url: '', upload: true, file })));
                 renderResources(); update();
             };
-            $('res-list').addEventListener('change', e => { if (e.target.type === 'file') setFile(e.target.closest('.res'), e.target.files[0]); });
+            $('res-list').addEventListener('change', e => { if (e.target.type === 'file') setFiles(e.target.closest('.res'), e.target.files); });
             // connected: drop a file straight onto a slides/demo/recording row
             $('res-list').addEventListener('dragover', e => { const row = e.target.closest('.res'); if (connected() && row && RES[state.resources[row.dataset.i].type]?.upload) { e.preventDefault(); row.classList.add('drag-over'); } });
             $('res-list').addEventListener('dragleave', e => e.target.closest('.res')?.classList.remove('drag-over'));
-            $('res-list').addEventListener('drop', e => { const row = e.target.closest('.res'); if (!row || !connected()) return; e.preventDefault(); row.classList.remove('drag-over'); setFile(row, e.dataTransfer.files[0]); });
+            $('res-list').addEventListener('drop', e => { const row = e.target.closest('.res'); if (!row || !connected()) return; e.preventDefault(); row.classList.remove('drag-over'); setFiles(row, e.dataTransfer.files); });
             $('add-res').addEventListener('click', e => {
                 const b = e.target.closest('button'); if (!b) return;
                 state.resources.push({ type: b.dataset.type, label: '', url: '', upload: !!RES[b.dataset.type]?.stored });
@@ -960,9 +967,9 @@
                     <div class="res-body">
                         ${r.upload ? (connected()
                               ? (r.file ? `<div class="chosen"><i class="fas fa-file-circle-check" aria-hidden="true"></i><span>${esc(r.file.name)}</span> <span style="color:var(--text-muted)">${kb(r.file.size)}</span></div>` : '')
-                                + `<label class="btn btn-ghost btn-sm pick-file"><input type="file"><i class="fas fa-folder-open" aria-hidden="true"></i> ${r.file ? 'Choose another file' : 'Choose file (or drop it here)'}</label>`
+                                + `<label class="btn btn-ghost btn-sm pick-file"><input type="file"${meta.stored ? ' multiple' : ''}><i class="fas fa-folder-open" aria-hidden="true"></i> ${r.file ? 'Choose another file' : meta.stored ? 'Choose files (or drop them here)' : 'Choose file (or drop it here)'}</label>`
                               : `<div class="upload-note"><i class="fas fa-paperclip" aria-hidden="true"></i><span>${meta.stored
-                                    ? `You'll drag the file in on GitHub. It's kept in this event's <code>archive/</code> folder in the repo, <b>not shown on the site</b>.`
+                                    ? `You'll drag the files in on GitHub (several at once is fine). They're kept in this event's <code>archive/</code> folder in the repo, <b>not shown on the site</b>.`
                                     : `You'll drag the file in on GitHub (PDF or PPTX). It's saved to this event's folder and opens in a new tab.`} <b>Connect GitHub</b> at the top to choose it here instead.</span></div>`)
                           : local ? `<div class="local-file"><i class="fas fa-file" aria-hidden="true"></i> ${esc(resolveUrl(r.url))}</div>`
                           : `<input class="input" data-k="url" value="${esc(r.url)}" placeholder="${esc(meta.ph)}" aria-label="${esc(meta.name)} URL">`}
@@ -1051,7 +1058,7 @@
         const resourceLines = list => [...list.filter(r => !r.upload), ...list.filter(r => r.upload)].map(resourceLine).join('\n');
         const resourceLine = r => {
             const label = r.label.trim() && r.label.trim() !== RES[r.type]?.label ? ` | ${r.label.trim()}` : '';
-            return r.upload ? `<!-- 📎 Click at the very end of the next line, then drag your file in -->\n${r.type}${label} | ` : `${r.type}${label} | ${r.url.trim()}`;
+            return r.upload ? `<!-- 📎 Click at the very end of the next line, then drag your ${RES[r.type]?.stored ? 'files in (several at once is fine)' : 'file in'} -->\n${r.type}${label} | ` : `${r.type}${label} | ${r.url.trim()}`;
         };
         const sameRes = (a, b) => a.length === b.length && a.every((r, i) => r.url === b[i].url && (r.label || RES[r.type]?.label) === (b[i].label || RES[b[i].type]?.label) && !r.upload && !b[i].upload);
 
@@ -1153,7 +1160,7 @@
             $('next-reopen').href = url;
             $('next-intro').textContent = removing ? 'The removal issue opened in a new tab.' : 'The issue opened in a new tab with everything filled in.';
             const steps = [];
-            if (uploads.length) steps.push(`<li class="hl"><span><b>Add your file${uploads.length > 1 ? 's' : ''}.</b> In the text box, click at the very end of the <code>${uploads.map(r => esc(r.type) + ' |').join('</code> / <code>')}</code> line, then drag the file in (or use “Paste, drop, or click to add files” below the box). Wait until it says the upload finished.</span></li>`);
+            if (uploads.length) steps.push(`<li class="hl"><span><b>Add your file${uploads.length > 1 ? 's' : ''}.</b> In the text box, click at the very end of the <code>${uploads.map(r => esc(r.type) + ' |').join('</code> / <code>')}</code> line, then drag the file in (or use “Paste, drop, or click to add files” below the box)${uploads.some(r => RES[r.type]?.stored) ? '; on the <code>archive |</code> line you can drop several files at once' : ''}. Wait until it says the upload finished.</span></li>`);
             steps.push(`<li><span>Click <b>Create</b> (Submit new issue).</span></li>`);
             steps.push(`<li><span>A bot checks it${uploads.length ? ', saves the files to <code>' + esc(folderOf(state.title.trim(), state.date)) + '</code>' : ''}, updates <code>data/speaking.json</code> and comments on the issue. If something needs fixing, edit the issue and it re-runs.</span></li>`);
             steps.push(`<li><span>The site is live about 2 minutes later on <a href="speaking.html" style="color:var(--term-green)">speaking.html</a>.</span></li>`);
