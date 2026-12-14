@@ -96,7 +96,7 @@ def render_form(kind):
             "    id: add_resources",
             "    attributes:",
             "      label: Add resources",
-            f"      description: {q('One per line: `type | url` or `type | label | url`. Types: event, slides, code, demo, video, blog. For a file, type `slides | ` and drag the PDF/PPTX in after it; it is saved in the event folder on the site.')}",
+            f"      description: {q('One per line: `type | url` or `type | label | url`. Types: event, slides, code, demo, video, blog. For a file, type `slides | ` and drag the PDF/PPTX in after it; it is saved in the event folder on the site. `archive | ` + a dropped file stores it in the event folder without showing it on the site.')}",
             "      placeholder: |",
             "        video | https://youtube.com/watch?v=...",
             "        blog | My write-up | https://medium.com/@nomadicmehul/...",

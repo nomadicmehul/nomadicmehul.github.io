@@ -55,7 +55,7 @@ jobs:
               data = json.load(f)
 
           required_keys = ['year', 'date', 'title', 'location', 'topics', 'resources']
-          resource_types = {'event', 'slides', 'code', 'demo', 'video', 'blog'}
+          resource_types = {'event', 'slides', 'code', 'demo', 'video', 'blog', 'archive'}   # archive: stored, never shown
           errors = []
           for i, event in enumerate(data):
               where = f'Event {i} ({event.get(\"title\", \"?\")})'
@@ -305,6 +305,9 @@ jobs:
           mkdir _site
           cp *.html robots.txt CNAME _site/
           cp -R data assets _site/
+          # stored files (archive resources) stay in the repo only: not reachable on the site
+          find _site/assets/events -mindepth 3 -maxdepth 3 -type d -name archive -prune -exec rm -rf {} + 2>/dev/null || true
+          echo "Left out $(find assets/events -mindepth 3 -maxdepth 3 -type d -name archive 2>/dev/null | wc -l) archive folder(s)"
           python3 .github/scripts/build_sitemap.py _site/sitemap.xml
           for f in index.html 404.html speaking.html projects.html blog.html connect.html studio.html demo-studio.html links-studio.html \
                    robots.txt sitemap.xml CNAME data/speaking.json data/links.json assets/favicon.svg assets/og-image.png; do

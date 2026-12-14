@@ -81,3 +81,8 @@ body:
     id: blog_url
     attributes:
       label: Blog post URL
+  - type: textarea
+    id: stored_files
+    attributes:
+      label: Stored files
+      description: "Optional: drag in files to keep for later (raw recording, photos, notes). They're saved in this event's archive/ folder in the repo but not shown or published on the site. The repo is public, so don't store anything private."

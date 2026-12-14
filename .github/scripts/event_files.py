@@ -9,6 +9,9 @@ A resource url can be a web URL or a file on the site. organize() puts the files
 and points the resource at the file's path from the site root. prune() then deletes old
 copies that no event links to any more.
 
+Resources of type "archive" are files kept for later, not shown on the site: they go in the
+event folder's archive/ subfolder, which deploy.yml leaves out of the published site.
+
 Run directly to tidy every event in data/speaking.json (edit-forms.yml does this after a direct push).
 """
 import http.client
@@ -25,6 +28,7 @@ from urllib.parse import unquote, urlparse
 ROOT = Path(__file__).resolve().parents[2]
 EVENTS_DIR = "assets/events"
 LEGACY_DIR = "assets/slides"  # bare filenames resolve here (older entries)
+ARCHIVE = "archive"  # resource type and subfolder of stored files (kept in the repo, never published)
 ATTACHMENT = re.compile(r"^https://(github\.com/(user-attachments/|[^/]+/[^/]+/files/)|(private-)?user-images\.githubusercontent\.com/)")
 MAX_BYTES = 95 * 1024 * 1024  # GitHub rejects files over 100 MB
 UA = "Mozilla/5.0 (event-files; +https://nomadicmehul.dev)"
@@ -40,6 +44,11 @@ def slug(text, limit=60):
 def folder(entry):
     """Site-root folder for an event's files, e.g. assets/events/2026/2026-10-22-berlin-claude-workshop."""
     return f"{EVENTS_DIR}/{entry['date'][:4]}/{entry['date']}-{slug(entry['title'])}"
+
+
+def dest_for(entry, rtype):
+    """Folder for one resource's file: the event folder, or its archive/ subfolder for stored files."""
+    return folder(entry) + (f"/{ARCHIVE}" if rtype == ARCHIVE else "")
 
 
 def local_path(url):
@@ -107,9 +116,9 @@ def organize(entry, errors, warnings=None):
 
     A failed download is an error, unless `warnings` is given (the run over all events): then it
     goes there instead, the resource keeps its attachment URL and the next run tries again."""
-    dest, saved = folder(entry), []
+    saved = []
     for r in entry.get("resources", []):
-        url, src = r["url"], local_path(r["url"])
+        url, src, dest = r["url"], local_path(r["url"]), dest_for(entry, r["type"])
         if src and not is_safe(src):
             errors.append(f"**{r['type']}**: `{url}` must be a file under `assets/` (no `..`)")
             continue
