@@ -33,6 +33,11 @@
         "type": "slides",
         "label": "Slide Deck",
         "url": "assets/events/2026/2026-12-13-build-with-gemini-4/Build-with-Gemini-4-Event-deck.pdf"
+      },
+      {
+        "type": "archive",
+        "label": "Build with Gemini 4 - Event deck.pptx",
+        "url": "assets/events/2026/2026-12-13-build-with-gemini-4/archive/Build-with-Gemini-4-Event-deck.pptx"
       }
     ],
     "added": "2026-12-07",
