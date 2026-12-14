@@ -85,6 +85,11 @@
         "type": "slides",
         "label": "Slide Deck",
         "url": "assets/events/2026/2026-12-06-gift-city-gandhinagar-claude-code-build-day/GIFT-City-Build-Day-Event-deck.pdf"
+      },
+      {
+        "type": "archive",
+        "label": "GIFT City Build Day - Event deck.pptx",
+        "url": "assets/events/2026/2026-12-06-gift-city-gandhinagar-claude-code-build-day/archive/GIFT-City-Build-Day-Event-deck.pptx"
       }
     ],
     "added": "2026-12-06",
