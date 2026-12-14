@@ -39,6 +39,8 @@ RESOURCE_FIELDS = [
     ("Blog post URL", "blog", "Blog Post"),
 ]
 RESOURCE_LABELS = {rtype: button for _, rtype, button in RESOURCE_FIELDS}
+# stored files: kept in the event's archive/ folder in the repo, never shown or published (see event_files.py)
+RESOURCE_LABELS["archive"] = "Stored file"
 DATE_FORMATS = ("%Y-%m-%d", "%Y/%m/%d", "%d.%m.%Y", "%d %b %Y", "%d %B %Y", "%b %d %Y", "%B %d %Y")
 
 
@@ -143,11 +145,21 @@ def validate_testimonial(e, errors):
 
 # ---------- add forms ----------
 
+def stored_files(text):
+    """archive resources from the add form's "Stored files" box: one dropped file (or URL) per line."""
+    out = []
+    for line in text.splitlines():
+        if line.strip():
+            name = re.match(r"^\s*!?\[([^\]]+)\]\(", line)
+            out.append({"type": "archive", "label": name.group(1) if name else "Stored file", "url": form_url(line)})
+    return out
+
+
 def build_speaking(f):
     resources = [
         {"type": rtype, "label": button, "url": form_url(f[label])}
         for label, rtype, button in RESOURCE_FIELDS if f.get(label)
-    ]
+    ] + stored_files(f.get("Stored files", ""))
     return {
         "year": None,  # filled in from date by validate_speaking
         "date": f.get("Date", ""),
@@ -330,7 +342,11 @@ def apply_resources(entry, add_text, remove_text, errors):
             continue
         parts = [p.strip() for p in line.split("|")]
         if len(parts) == 1 and pending and is_url(form_url(line)):  # file dropped on the next line
-            pending["url"], pending = form_url(line), None
+            pending["url"] = form_url(line)
+            name = re.match(r"^\s*!?\[([^\]]+)\]\(", line)
+            if pending["type"] == "archive" and name and pending["label"] == RESOURCE_LABELS["archive"]:
+                pending["label"] = name.group(1)   # a stored file is listed by its file name
+            pending = None
             continue
         if len(parts) == 4 and parts[2].startswith("["):  # a dragged-in file whose name has a "|"
             parts = parts[:2] + ["|".join(parts[2:])]
@@ -339,6 +355,9 @@ def apply_resources(entry, add_text, remove_text, errors):
             continue
         rtype = parts[0].lower()
         label = parts[1] if len(parts) == 3 else RESOURCE_LABELS.get(rtype, rtype.title())
+        name = re.match(r"^\s*!?\[([^\]]+)\]\(", parts[-1])
+        if rtype == "archive" and len(parts) == 2 and name:
+            label = name.group(1)   # a stored file is listed by its file name
         resources.append({"type": rtype, "label": label, "url": form_url(parts[-1])})
         if not resources[-1]["url"]:
             pending = resources[-1]

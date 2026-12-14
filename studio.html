@@ -190,7 +190,8 @@
         .upload-note code, .help code, .steps code { font-family: var(--font-mono); font-size: 0.78rem; color: var(--term-purple); }
         .local-file { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); word-break: break-all; }
         .t-event { color: var(--term-green); } .t-slides { color: var(--term-purple); } .t-code { color: var(--term-blue); }
-        .t-demo { color: var(--term-cyan); } .t-video { color: var(--term-red); } .t-blog { color: var(--term-amber); }
+        .t-demo { color: var(--term-cyan); } .t-video { color: var(--term-red); } .t-blog { color: var(--term-amber); } .t-archive { color: var(--text-secondary); }
+        .stored-note { margin-top: 10px; font-size: 0.8rem; color: var(--text-muted); display: flex; gap: 8px; align-items: baseline; }
         .add-res { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
         .add-res span { font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono); margin-right: 4px; }
 
@@ -537,6 +538,8 @@
             demo:   { label: 'Live Demo',   icon: 'fas fa-play-circle',       ph: 'https://…', name: 'Demo', upload: true },
             video:  { label: 'Recording',   icon: 'fas fa-video',             ph: 'https://youtube.com/watch?v=…', name: 'Recording', upload: true },
             blog:   { label: 'Blog Post',   icon: 'fas fa-blog',              ph: 'https://medium.com/@nomadicmehul/…', name: 'Blog post' },
+            // kept in the event's archive/ folder in the repo; never shown on the site or published (see event_files.py)
+            archive: { label: 'Stored file', icon: 'fas fa-box-archive',      ph: 'https://… or upload the file', name: 'Stored file', upload: true, stored: true },
         };
         const $ = id => document.getElementById(id);
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -811,7 +814,7 @@
             $('res-list').addEventListener('drop', e => { const row = e.target.closest('.res'); if (!row || !connected()) return; e.preventDefault(); row.classList.remove('drag-over'); setFile(row, e.dataTransfer.files[0]); });
             $('add-res').addEventListener('click', e => {
                 const b = e.target.closest('button'); if (!b) return;
-                state.resources.push({ type: b.dataset.type, label: '', url: '', upload: false });
+                state.resources.push({ type: b.dataset.type, label: '', url: '', upload: !!RES[b.dataset.type]?.stored });
                 renderResources(); update();
                 $('res-list').lastElementChild?.querySelector('input')?.focus();
             });
@@ -958,10 +961,12 @@
                         ${r.upload ? (connected()
                               ? (r.file ? `<div class="chosen"><i class="fas fa-file-circle-check" aria-hidden="true"></i><span>${esc(r.file.name)}</span> <span style="color:var(--text-muted)">${kb(r.file.size)}</span></div>` : '')
                                 + `<label class="btn btn-ghost btn-sm pick-file"><input type="file"><i class="fas fa-folder-open" aria-hidden="true"></i> ${r.file ? 'Choose another file' : 'Choose file (or drop it here)'}</label>`
-                              : `<div class="upload-note"><i class="fas fa-paperclip" aria-hidden="true"></i><span>You'll drag the file in on GitHub (PDF or PPTX). It's saved to this event's folder and opens in a new tab. <b>Connect GitHub</b> at the top to choose it here instead.</span></div>`)
+                              : `<div class="upload-note"><i class="fas fa-paperclip" aria-hidden="true"></i><span>${meta.stored
+                                    ? `You'll drag the file in on GitHub. It's kept in this event's <code>archive/</code> folder in the repo, <b>not shown on the site</b>.`
+                                    : `You'll drag the file in on GitHub (PDF or PPTX). It's saved to this event's folder and opens in a new tab.`} <b>Connect GitHub</b> at the top to choose it here instead.</span></div>`)
                           : local ? `<div class="local-file"><i class="fas fa-file" aria-hidden="true"></i> ${esc(resolveUrl(r.url))}</div>`
                           : `<input class="input" data-k="url" value="${esc(r.url)}" placeholder="${esc(meta.ph)}" aria-label="${esc(meta.name)} URL">`}
-                        <input class="input res-label" data-k="label" value="${esc(r.label)}" placeholder="Button text: ${esc(meta.label)}" aria-label="Button text">
+                        <input class="input res-label" data-k="label" value="${esc(r.label)}" placeholder="${meta.stored ? 'Name (optional, default: the file name) — not shown on the site' : `Button text: ${esc(meta.label)}`}" aria-label="${meta.stored ? 'Name' : 'Button text'}">
                     </div>
                     <div class="res-actions">
                         ${meta.upload ? `<button type="button" class="icon-btn${r.upload ? ' on' : ''}" data-act="upload" title="${r.upload ? 'Use a URL instead' : 'Upload a file'}" aria-pressed="${!!r.upload}"><i class="fas fa-${r.upload ? 'link' : 'paperclip'}" aria-hidden="true"></i></button>` : ''}
@@ -977,7 +982,8 @@
             const s = state, upcoming = s.date && s.date >= todayIso();
             const date = s.date ? new Date(s.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Pick a date';
             const roles = s.roles.map(r => { const m = ROLES.find(x => x.name === r) || {}; return `<span class="event-role role-${m.color || 'default'}"><i class="${m.icon || 'fas fa-tag'}"></i> ${esc(r)}</span>`; }).join('');
-            const res = s.resources.filter(r => r.url || r.upload).map(r => {
+            const stored = s.resources.filter(r => RES[r.type]?.stored && (r.url || r.upload)).length;
+            const res = s.resources.filter(r => (r.url || r.upload) && !RES[r.type]?.stored).map(r => {
                 const m = RES[r.type] || { icon: 'fas fa-link', label: r.type };
                 const label = esc(r.label || m.label);
                 return r.upload ? `<span class="resource-link type-${esc(r.type)} pending" title="${r.file ? esc(r.file.name) : 'File to upload'}"><i class="fas fa-paperclip" aria-hidden="true"></i> ${label}</span>`
@@ -994,7 +1000,8 @@
                     </div>
                     <div class="event-topics">${s.topics.map(t => `<span class="event-topic">${esc(t)}</span>`).join('')}</div>
                     ${res ? `<div class="event-resources">${res}</div>` : ''}
-                </div>`;
+                </div>
+                ${stored ? `<div class="stored-note"><i class="fas fa-box-archive" aria-hidden="true"></i><span>${stored} stored file${stored > 1 ? 's' : ''} in <code>archive/</code>, not shown on the site</span></div>` : ''}`;
             const hasFiles = s.resources.some(r => r.upload || (r.url && !isUrl(r.url)));
             $('folder').hidden = !(hasFiles && s.title.trim() && s.date);
             if (!$('folder').hidden) $('folder').innerHTML = `<i class="fas fa-folder-open" aria-hidden="true"></i>Files go to ${esc(folderOf(s.title.trim(), s.date))}`;
@@ -1276,16 +1283,16 @@
                         for (const r of s.resources.filter(r => r.upload ? r.file : r.url.trim())) {
                             let url = r.url.trim();
                             if (r.upload) {
-                                const name = cleanName(r.file.name);
-                                let path = folder + name, n = 1;
-                                while (taken.has(path)) path = `${folder}${name.replace(/(\.[^.]*)?$/, `-${++n}$1`)}`;
+                                const name = cleanName(r.file.name), dir = folder + (RES[r.type]?.stored ? 'archive/' : '');   // = dest_for() in event_files.py
+                                let path = dir + name, n = 1;
+                                while (taken.has(path)) path = `${dir}${name.replace(/(\.[^.]*)?$/, `-${++n}$1`)}`;
                                 taken.add(path);
                                 steps[i].note = `uploading ${esc(r.file.name)}…`; progress(steps);
                                 const blob = await call('POST', `/repos/${REPO}/git/blobs`, { content: await base64(r.file), encoding: 'base64' });
                                 tree.push({ path, mode: '100644', type: 'blob', sha: blob.sha });
                                 url = path;
                             }
-                            resources.push({ type: r.type, label: r.label.trim() || RES[r.type]?.label || r.type, url });
+                            resources.push({ type: r.type, label: r.label.trim() || (RES[r.type]?.stored && r.file ? r.file.name : RES[r.type]?.label || r.type), url });
                         }
                     }
                     if (action === 'add') {
