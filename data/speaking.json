@@ -38,6 +38,11 @@
         "type": "archive",
         "label": "Build with Gemini 4 - Event deck.pptx",
         "url": "assets/events/2026/2026-12-13-build-with-gemini-4/archive/Build-with-Gemini-4-Event-deck.pptx"
+      },
+      {
+        "type": "archive",
+        "label": "Munim Agent - Gemini 4 + Antigravity + GCP.pptx",
+        "url": "assets/events/2026/2026-12-13-build-with-gemini-4/archive/Munim-Agent-Gemini-4-Antigravity-GCP.pptx"
       }
     ],
     "added": "2026-12-07",
